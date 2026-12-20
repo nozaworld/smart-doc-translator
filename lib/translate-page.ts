@@ -1,8 +1,17 @@
-import { type Block, codeWords, contentRoot, extractBlocks, findRuleTerms, scanTerms, type TermHit } from "./extract";
+import {
+  type Block,
+  codeWords,
+  contentRoot,
+  extractBlocks,
+  findRuleTerms,
+  scanTerms,
+  splitSentences,
+  type TermHit,
+} from "./extract";
 import { glossaryPattern, glossarySurfaces } from "./glossary";
 import { type Dictionary, keepTerms, type Tev1Result, undecided } from "./judge";
-import { type Applied, applyNodes, maskBlock, restoreNodes } from "./mask";
-import { maskTerms } from "./placeholder";
+import { type Applied, applyNodes, maskBlock, mergeAdjacent, restoreNodes } from "./mask";
+import { isIntact, type MaskToken, maskTerms } from "./placeholder";
 
 export type Progress = (done: number, total: number) => void;
 
@@ -54,7 +63,66 @@ export function withArticles(text: string): string {
   return text.replace(/(^|[.!?]\s+)(⟦\d+⟧)(?=\s+[a-z])/g, "$1The $2");
 }
 
-type Attempt = { nodes: ChildNode[] | null; missing: string[] };
+const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/;
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function countWord(text: string, surface: string): number {
+  return [...text.matchAll(new RegExp(`(?<![A-Za-z0-9])${escapeRegExp(surface)}(?![A-Za-z0-9])`, "g"))].length;
+}
+
+function expectsJapanese(sentence: string): boolean {
+  return (sentence.replace(/⟦\d+⟧/g, " ").match(/\b[a-z]{2,}\b/g) ?? []).length >= 3;
+}
+
+type SentenceAttempt = { text: string; terms: MaskToken[]; good: boolean; missing: string[] };
+
+async function translateSentence(
+  sentence: string,
+  keep: string[],
+  start: number,
+  heading: boolean,
+  translate: (text: string) => Promise<string>,
+): Promise<{ text: string; terms: MaskToken[]; good: boolean }> {
+  const present = [...new Set(maskTerms(sentence, keep).tokens.map((token) => token.surface))];
+  const codes = [...sentence.matchAll(/⟦\d+⟧/g)].map((match) => ({ token: match[0], surface: "" }));
+  async function attempt(masks: string[]): Promise<SentenceAttempt> {
+    const masked = maskTerms(sentence, masks, start);
+    const merged = mergeAdjacent(masked.text, masked.tokens);
+    const text = heading
+      ? (await translate(`# ${merged.text}`)).replace(/^\s*#+\s*/, "")
+      : await translate(withArticles(merged.text));
+    const good = isIntact(text, [...codes, ...merged.terms]) && !(expectsJapanese(sentence) && !JAPANESE.test(text));
+    const missing = present.filter(
+      (surface) => !masks.includes(surface) && countWord(text, surface) < countWord(sentence, surface),
+    );
+    return { text, terms: merged.terms, good, missing };
+  }
+  const tried: SentenceAttempt[] = [await attempt([])];
+  const plain = tried[0];
+  if (plain?.good && plain.missing.length === 0) return plain;
+  if (plain?.good && plain.missing.length < present.length) {
+    const partial = await attempt(plain.missing);
+    if (partial.good && partial.missing.length === 0) return partial;
+    tried.push(partial);
+  }
+  if (present.length > 0) {
+    const full = await attempt(present);
+    if (full.good) return full;
+    tried.push(full);
+  }
+  return tried.find((item) => item.good) ?? { text: sentence, terms: [], good: false };
+}
+
+function joinSentences(parts: string[]): string {
+  return parts.reduce((joined, part) => {
+    if (joined === "") return part;
+    const space = /[A-Za-z0-9.,;:!?)⟧]$/.test(joined) && /^[A-Za-z0-9(⟦]/.test(part) ? " " : "";
+    return `${joined}${space}${part}`;
+  }, "");
+}
 
 export async function translateBlock(
   block: Block,
@@ -62,25 +130,22 @@ export async function translateBlock(
   translate: (text: string) => Promise<string>,
   doc: Document,
 ): Promise<ChildNode[] | null> {
-  const present = [
-    ...new Set(maskTerms(maskBlock(block.segments, []).text, keep).tokens.map((token) => token.surface)),
-  ];
-  async function attempt(masks: string[]): Promise<Attempt> {
-    const masked = maskBlock(block.segments, masks);
-    const translated = isHeading(block)
-      ? (await translate(`# ${masked.text}`)).replace(/^\s*#+\s*/, "")
-      : await translate(withArticles(masked.text));
-    const nodes = restoreNodes(translated, masked, doc);
-    const missing = present.filter((surface) => !masks.includes(surface) && !translated.includes(surface));
-    return { nodes, missing };
+  const base = maskBlock(block.segments, []);
+  const heading = isHeading(block);
+  const sentences = heading ? [base.text] : splitSentences(base.text);
+  const terms: MaskToken[] = [];
+  const parts: string[] = [];
+  let start = base.codes.length;
+  let translatedAny = false;
+  for (const sentence of sentences) {
+    const result = await translateSentence(sentence, keep, start, heading, translate);
+    translatedAny ||= result.good;
+    parts.push(result.text);
+    terms.push(...result.terms);
+    start += result.terms.length;
   }
-  const plain = await attempt([]);
-  if (plain.nodes && plain.missing.length === 0) return plain.nodes;
-  const partial = plain.nodes ? await attempt(plain.missing) : null;
-  if (partial?.nodes && partial.missing.length === 0) return partial.nodes;
-  const full = await attempt(present);
-  if (full.nodes) return full.nodes;
-  return partial?.nodes ?? plain.nodes;
+  if (!translatedAny) return null;
+  return restoreNodes(joinSentences(parts), { text: base.text, codes: base.codes, terms }, doc);
 }
 
 export async function translatePage(doc: Document, deps: PageDeps): Promise<PageResult> {

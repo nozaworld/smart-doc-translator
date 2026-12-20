@@ -17,7 +17,7 @@ export type Applied = {
 
 const PLACEHOLDER_PATTERN = /⟦(\d+)⟧/g;
 
-function mergeAdjacent(text: string, tokens: MaskToken[]): { text: string; terms: MaskToken[] } {
+export function mergeAdjacent(text: string, tokens: MaskToken[]): { text: string; terms: MaskToken[] } {
   const surfaces = new Map(tokens.map(({ token, surface }) => [token, surface]));
   let merged = text;
   let changed = true;
@@ -62,15 +62,19 @@ export function restoreNodes(translated: string, masked: MaskedBlock, doc: Docum
   for (const code of masked.codes) byToken.set(code.token, () => code.element.cloneNode(true) as ChildNode);
   for (const term of masked.terms) byToken.set(term.token, () => doc.createTextNode(term.surface));
   const nodes: ChildNode[] = [];
+  const spaced = translated
+    .replace(/([A-Za-z0-9])(⟦\d+⟧)/g, "$1 $2")
+    .replace(/(⟦\d+⟧)([A-Za-z0-9])/g, "$1 $2")
+    .replace(/(⟦\d+⟧)(?=⟦\d+⟧)/g, "$1 ");
   let last = 0;
-  for (const match of translated.matchAll(PLACEHOLDER_PATTERN)) {
+  for (const match of spaced.matchAll(PLACEHOLDER_PATTERN)) {
     const index = match.index ?? 0;
-    if (index > last) nodes.push(doc.createTextNode(translated.slice(last, index)));
+    if (index > last) nodes.push(doc.createTextNode(spaced.slice(last, index)));
     const make = byToken.get(match[0]);
     nodes.push(make ? make() : doc.createTextNode(match[0]));
     last = index + match[0].length;
   }
-  if (last < translated.length) nodes.push(doc.createTextNode(translated.slice(last)));
+  if (last < spaced.length) nodes.push(doc.createTextNode(spaced.slice(last)));
   return nodes;
 }
 

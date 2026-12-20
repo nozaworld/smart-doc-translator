@@ -174,3 +174,40 @@ describe("withArticles", () => {
     );
   });
 });
+
+describe("translateBlock（文ごと）", () => {
+  it("訳文に残す語が原文と同じ回数あるかで確かめる", async () => {
+    const block = firstBlock("<p>Signal handlers can be async. Use async Signal handlers.</p>");
+    const fake = fakeTranslator({
+      "Signal handlers can be async.": "シグナル ハンドラは非同期にできる．",
+      "The ⟦0⟧ handlers can be async.": "⟦0⟧ハンドラは非同期にできる．",
+      "Use async Signal handlers.": "非同期のSignalハンドラを使う．",
+    });
+    expect(html(await translateBlock(block, ["Signal"], fake.translate, document))).toBe(
+      "Signalハンドラは非同期にできる．非同期のSignalハンドラを使う．",
+    );
+  });
+
+  it("日本語のない訳は訳されなかったとみなし，どの訳し方でも訳せなければその文だけ英語のまま残す", async () => {
+    const block = firstBlock(
+      "<p>The handler cannot return a value. See Async handlers and Workflow docs for guidelines.</p>",
+    );
+    const english = "See Async handlers and Workflow docs for guidelines.";
+    const fake = fakeTranslator({
+      "The handler cannot return a value.": "ハンドラは値を返せない．",
+      [english]: english,
+      "See ⟦1⟧ handlers and ⟦0⟧ docs for guidelines.": "See ⟦1⟧ handlers and ⟦0⟧ docs for guidelines.",
+    });
+    expect(html(await translateBlock(block, ["Async", "Workflow"], fake.translate, document))).toBe(
+      `ハンドラは値を返せない．${english}`,
+    );
+  });
+
+  it("戻したプレースホルダと英数字の間に空白を入れる", async () => {
+    const block = firstBlock("<p>Use durable <code>workflow.sleep</code> Timers here.</p>");
+    const fake = fakeTranslator({ "Use durable ⟦0⟧ Timers here.": "ここで耐久性のある⟦0⟧Timersを使う．" });
+    expect(html(await translateBlock(block, ["Timers"], fake.translate, document))).toBe(
+      "ここで耐久性のある<code>workflow.sleep</code> Timersを使う．",
+    );
+  });
+});

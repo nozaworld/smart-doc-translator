@@ -121,3 +121,10 @@ describe("extractBlocks（グロッサリーの見出し語）", () => {
     expect(other).toHaveLength(3);
   });
 });
+
+describe("scanTerms（機能語とコロン）", () => {
+  it("大文字でも機能語は残さず，コロンの後の語は文頭として扱う", () => {
+    const scanned = scanTerms("There are two ways: The Update was rejected. See the Signal docs: Create a Pod.");
+    expect(scanned.capitalized).toEqual(["Update", "Signal", "Pod"]);
+  });
+});

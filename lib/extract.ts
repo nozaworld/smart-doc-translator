@@ -1,3 +1,5 @@
+import { isFunctionWord } from "./function-words";
+
 export type Segment = { kind: "text"; text: string } | { kind: "code"; element: Element; text: string };
 
 export type Block = {
@@ -135,8 +137,6 @@ export type ScannedTerms = {
 
 export const ACRONYM_PATTERN = /^[A-Z]{2,}[a-z]?$/;
 
-const ARTICLES = new Set(["The", "A", "An"]);
-
 function isCapitalized(word: string): boolean {
   return word.length >= 2 && /^[A-Z]/.test(word);
 }
@@ -146,12 +146,19 @@ export function scanTerms(text: string, extraTerms: ReadonlySet<string> = new Se
   const capitalized = new Set<string>();
   const candidates = new Map<string, TermHit>();
   for (const sentence of splitSentences(text)) {
-    const words = [...sentence.replace(URL_PATTERN, " ").matchAll(WORD_PATTERN)].map((match) => match[0]);
+    const matches = [...sentence.replace(URL_PATTERN, (url) => " ".repeat(url.length)).matchAll(WORD_PATTERN)];
+    const words = matches.map((match) => match[0]);
+    const starts = new Set(
+      matches.flatMap((match, index) => (/:\s*$/.test(sentence.slice(0, match.index ?? 0)) ? [index] : [])),
+    );
     words.forEach((word, index) => {
       if (ruleTerms.has(word)) return;
       const next = words[index + 1];
-      const keepsStart = heading && index === 0 && !ARTICLES.has(word) && next !== undefined && isCapitalized(next);
-      if (ACRONYM_PATTERN.test(word) || (isCapitalized(word) && (index > 0 || keepsStart))) {
+      const atStart = index === 0 || starts.has(index);
+      const keepsStart = heading && index === 0 && next !== undefined && isCapitalized(next);
+      const ruled =
+        ACRONYM_PATTERN.test(word) || (isCapitalized(word) && !isFunctionWord(word) && (!atStart || keepsStart));
+      if (ruled) {
         capitalized.add(word);
       } else if (extraTerms.has(word) && !candidates.has(word)) {
         candidates.set(word, { term: word, sentence });
