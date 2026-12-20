@@ -12,3 +12,5 @@ coverage/
 .claude/settings.local.json
 
 *.log
+
+/spike-results-*.json

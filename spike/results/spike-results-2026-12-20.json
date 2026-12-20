@@ -1,0 +1,885 @@
+{
+  "startedAt": "2026-12-20T04:42:41.920Z",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "translator": {
+    "supported": true,
+    "availability": "downloadable",
+    "createMs": 5644,
+    "sample": {
+      "input": "A Pod is the smallest deployable unit of computing that you can create and manage in Kubernetes.",
+      "output": "ポッドは、Kubernetes で作成および管理できるコンピューティングの最小の展開単位です。",
+      "ms": 23
+    }
+  },
+  "languageModel": {
+    "supported": true,
+    "availability": "unavailable"
+  },
+  "tev1Sample": {
+    "request": {
+      "model": "tev1",
+      "state": "Pods are generally not created directly and are created using workload resources.",
+      "questions": {
+        "t0": {
+          "type": "noul",
+          "instructions": "When this sentence from software documentation is translated into Japanese for developers, should the term \"Pod\" stay in its original English spelling?",
+          "criteria": {
+            "true": "Keep the English spelling, as Japanese developers usually do for product names, API names, class names, and resource kinds.",
+            "false": "Translate it into Japanese words or katakana, as is usual for general terms that have an established Japanese translation."
+          }
+        },
+        "t1": {
+          "type": "noul",
+          "instructions": "When this sentence from software documentation is translated into Japanese for developers, should the term \"workload\" stay in its original English spelling?",
+          "criteria": {
+            "true": "Keep the English spelling, as Japanese developers usually do for product names, API names, class names, and resource kinds.",
+            "false": "Translate it into Japanese words or katakana, as is usual for general terms that have an established Japanese translation."
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "text": "{\"model\":\"tev1\",\"answers\":{\"t0\":{\"type\":\"noul\",\"noul\":0.9534692919327797},\"t1\":{\"type\":\"noul\",\"noul\":0.7684397423220414}},\"usage\":{\"input_tokens\":361,\"output_tokens\":0},\"prompt_eval_cached_count\":78}",
+      "json": {
+        "model": "tev1",
+        "answers": {
+          "t0": {
+            "type": "noul",
+            "noul": 0.9534692919327797
+          },
+          "t1": {
+            "type": "noul",
+            "noul": 0.7684397423220414
+          }
+        },
+        "usage": {
+          "input_tokens": 361,
+          "output_tokens": 0
+        },
+        "prompt_eval_cached_count": 78
+      },
+      "ms": 4203
+    }
+  },
+  "placeholder": {
+    "sentences": 24,
+    "baseline": {
+      "kept": 20,
+      "total": 31
+    },
+    "formats": [
+      {
+        "id": "white-square-bracket",
+        "intact": 31,
+        "total": 31,
+        "rate": 1,
+        "samples": [
+          {
+            "masked": "⟦0⟧ are generally not created directly and are created using workload resources.",
+            "translated": "⟦0⟧は、通常、直接作成されるものではなく、ワークロード リソースを使用して作成されます。",
+            "restored": "Podsは、通常、直接作成されるものではなく、ワークロード リソースを使用して作成されます。"
+          },
+          {
+            "masked": "Instead, create them using workload resources such as ⟦0⟧ or ⟦1⟧.",
+            "translated": "代わりに、⟦0⟧または⟦1⟧などのワークロード リソースを使用して作成します。",
+            "restored": "代わりに、DeploymentまたはJobなどのワークロード リソースを使用して作成します。"
+          },
+          {
+            "masked": "If your Pods need to track state, consider the ⟦0⟧ resource.",
+            "translated": "ポッドが状態を追跡する必要がある場合は、⟦0⟧ リソースを考慮してください。",
+            "restored": "ポッドが状態を追跡する必要がある場合は、StatefulSet リソースを考慮してください。"
+          }
+        ]
+      },
+      {
+        "id": "double-square-bracket",
+        "intact": 31,
+        "total": 31,
+        "rate": 1,
+        "samples": [
+          {
+            "masked": "[[0]] are generally not created directly and are created using workload resources.",
+            "translated": "[[0]] は通常、直接作成されず、ワークロード リソースを使用して作成されます。",
+            "restored": "Pods は通常、直接作成されず、ワークロード リソースを使用して作成されます。"
+          },
+          {
+            "masked": "Instead, create them using workload resources such as [[0]] or [[1]].",
+            "translated": "代わりに、[[0]] や [[1]] などのワークロード リソースを使用して作成します。",
+            "restored": "代わりに、Deployment や Job などのワークロード リソースを使用して作成します。"
+          },
+          {
+            "masked": "If your Pods need to track state, consider the [[0]] resource.",
+            "translated": "ポッドが状態を追跡する必要がある場合は、[[0]] リソースを考慮してください。",
+            "restored": "ポッドが状態を追跡する必要がある場合は、StatefulSet リソースを考慮してください。"
+          }
+        ]
+      },
+      {
+        "id": "xml-self-closing",
+        "intact": 27,
+        "total": 31,
+        "rate": 0.8709677419354839,
+        "samples": [
+          {
+            "masked": "<x0/> are generally not created directly and are created using workload resources.",
+            "translated": "<x0/> は通常、直接作成されず、ワークロード リソースを使用して作成されます。",
+            "restored": "Pods は通常、直接作成されず、ワークロード リソースを使用して作成されます。"
+          },
+          {
+            "masked": "Instead, create them using workload resources such as <x0/> or <x1/>.",
+            "translated": "<x0/> や <x1/> などのワークロード リソースを使用して作成します。",
+            "restored": "Deployment や Job などのワークロード リソースを使用して作成します。"
+          },
+          {
+            "masked": "If your Pods need to track state, consider the <x0/> resource.",
+            "translated": "ポッドが状態を追跡する必要がある場合は、<x0/> リソースを考慮してください。",
+            "restored": "ポッドが状態を追跡する必要がある場合は、StatefulSet リソースを考慮してください。"
+          }
+        ]
+      },
+      {
+        "id": "curly-brace",
+        "intact": 31,
+        "total": 31,
+        "rate": 1,
+        "samples": [
+          {
+            "masked": "{0} are generally not created directly and are created using workload resources.",
+            "translated": "{0} は通常、直接作成されず、ワークロード リソースを使用して作成されます。",
+            "restored": "Pods は通常、直接作成されず、ワークロード リソースを使用して作成されます。"
+          },
+          {
+            "masked": "Instead, create them using workload resources such as {0} or {1}.",
+            "translated": "代わりに、{0} や {1} などのワークロード リソースを使用して作成します。",
+            "restored": "代わりに、Deployment や Job などのワークロード リソースを使用して作成します。"
+          },
+          {
+            "masked": "If your Pods need to track state, consider the {0} resource.",
+            "translated": "ポッドが状態を追跡する必要がある場合は、{0} リソースを考慮してください。",
+            "restored": "ポッドが状態を追跡する必要がある場合は、StatefulSet リソースを考慮してください。"
+          }
+        ]
+      },
+      {
+        "id": "underscore-token",
+        "intact": 24,
+        "total": 31,
+        "rate": 0.7741935483870968,
+        "samples": [
+          {
+            "masked": "__T0__ are generally not created directly and are created using workload resources.",
+            "translated": "__T0__ は通常、直接作成されず、ワークロード リソースを使用して作成されます。",
+            "restored": "Pods は通常、直接作成されず、ワークロード リソースを使用して作成されます。"
+          },
+          {
+            "masked": "Instead, create them using workload resources such as __T0__ or __T1__.",
+            "translated": "代わりに、__T0__ や __T1__ などのワークロード リソースを使用して作成します。",
+            "restored": "代わりに、Deployment や Job などのワークロード リソースを使用して作成します。"
+          },
+          {
+            "masked": "If your Pods need to track state, consider the __T0__ resource.",
+            "translated": "ポッドが状態を追跡する必要がある場合は、__T0__ リソースを考慮してください。",
+            "restored": "ポッドが状態を追跡する必要がある場合は、StatefulSet リソースを考慮してください。"
+          }
+        ]
+      },
+      {
+        "id": "private-use-area",
+        "intact": 29,
+        "total": 31,
+        "rate": 0.9354838709677419,
+        "samples": [
+          {
+            "masked": "0 are generally not created directly and are created using workload resources.",
+            "translated": "0 は通常、直接作成されず、ワークロード リソースを使用して作成されます。",
+            "restored": "Pods は通常、直接作成されず、ワークロード リソースを使用して作成されます。"
+          },
+          {
+            "masked": "Instead, create them using workload resources such as 0 or 1.",
+            "translated": "代わりに、0 や 1 などのワークロード リソースを使用して作成します。",
+            "restored": "代わりに、Deployment や Job などのワークロード リソースを使用して作成します。"
+          },
+          {
+            "masked": "If your Pods need to track state, consider the 0 resource.",
+            "translated": "ポッドが状態を追跡する必要がある場合は、0 リソースを考慮してください。",
+            "restored": "ポッドが状態を追跡する必要がある場合は、StatefulSet リソースを考慮してください。"
+          }
+        ]
+      },
+      {
+        "id": "letter-code",
+        "intact": 26,
+        "total": 31,
+        "rate": 0.8387096774193549,
+        "samples": [
+          {
+            "masked": "ZQX0 are generally not created directly and are created using workload resources.",
+            "translated": "ZQX0 は通常、直接作成されず、ワークロード リソースを使用して作成されます。",
+            "restored": "Pods は通常、直接作成されず、ワークロード リソースを使用して作成されます。"
+          },
+          {
+            "masked": "Instead, create them using workload resources such as ZQX0 or ZQX1.",
+            "translated": "代わりに、ZQX0 や ZQX1 などのワークロード リソースを使用して作成します。",
+            "restored": "代わりに、Deployment や Job などのワークロード リソースを使用して作成します。"
+          },
+          {
+            "masked": "If your Pods need to track state, consider the ZQX0 resource.",
+            "translated": "ポッドが状態を追跡する必要がある場合は、zqx0 リソースを考慮してください。",
+            "restored": "ポッドが状態を追跡する必要がある場合は、zqx0 リソースを考慮してください。"
+          }
+        ]
+      }
+    ]
+  },
+  "savedAt": "2026-12-20T04:43:49.599Z",
+  "tev1": {
+    "model": "tev1",
+    "threshold": 0.5,
+    "summary": {
+      "total": 104,
+      "judged": 104,
+      "failed": 0,
+      "correct": 71,
+      "accuracy": 0.6826923076923077,
+      "truePositive": 30,
+      "falsePositive": 32,
+      "trueNegative": 41,
+      "falseNegative": 1
+    },
+    "verdict": "fallback",
+    "latency": {
+      "requests": 64,
+      "totalMs": 44677,
+      "meanMs": 698,
+      "maxMs": 2752
+    },
+    "errors": [],
+    "judgements": [
+      {
+        "id": "k01a",
+        "expected": true,
+        "probability": 0.9534692919327797,
+        "latencyMs": 2752
+      },
+      {
+        "id": "k01b",
+        "expected": false,
+        "probability": 0.7684397423220414,
+        "latencyMs": 2752
+      },
+      {
+        "id": "k02",
+        "expected": false,
+        "probability": 0.579365547577436,
+        "latencyMs": 536
+      },
+      {
+        "id": "k03",
+        "expected": false,
+        "probability": 0.18808618656495263,
+        "latencyMs": 428
+      },
+      {
+        "id": "k04",
+        "expected": false,
+        "probability": 0.24357952674017497,
+        "latencyMs": 425
+      },
+      {
+        "id": "k05",
+        "expected": false,
+        "probability": 0.6441026915251535,
+        "latencyMs": 1359
+      },
+      {
+        "id": "k06a",
+        "expected": true,
+        "probability": 0.9568885907611874,
+        "latencyMs": 760
+      },
+      {
+        "id": "k06b",
+        "expected": true,
+        "probability": 0.956949686461949,
+        "latencyMs": 760
+      },
+      {
+        "id": "k07",
+        "expected": true,
+        "probability": 0.9694652162913493,
+        "latencyMs": 434
+      },
+      {
+        "id": "k08",
+        "expected": false,
+        "probability": 0.7333880780680534,
+        "latencyMs": 428
+      },
+      {
+        "id": "k09a",
+        "expected": false,
+        "probability": 0.8199003771771716,
+        "latencyMs": 763
+      },
+      {
+        "id": "k09b",
+        "expected": false,
+        "probability": 0.7588350294547522,
+        "latencyMs": 763
+      },
+      {
+        "id": "k10a",
+        "expected": false,
+        "probability": 0.49156173723160285,
+        "latencyMs": 760
+      },
+      {
+        "id": "k10b",
+        "expected": false,
+        "probability": 0.6110452113934085,
+        "latencyMs": 760
+      },
+      {
+        "id": "k11a",
+        "expected": true,
+        "probability": 0.910337310561396,
+        "latencyMs": 764
+      },
+      {
+        "id": "k11b",
+        "expected": true,
+        "probability": 0.9280862537253649,
+        "latencyMs": 764
+      },
+      {
+        "id": "k12",
+        "expected": false,
+        "probability": 0.46155237469775406,
+        "latencyMs": 739
+      },
+      {
+        "id": "k13",
+        "expected": false,
+        "probability": 0.849225873032367,
+        "latencyMs": 471
+      },
+      {
+        "id": "k14",
+        "expected": true,
+        "probability": 0.974485862649823,
+        "latencyMs": 426
+      },
+      {
+        "id": "k15",
+        "expected": true,
+        "probability": 0.9720792174360362,
+        "latencyMs": 424
+      },
+      {
+        "id": "k16",
+        "expected": true,
+        "probability": 0.9810911916972715,
+        "latencyMs": 417
+      },
+      {
+        "id": "k17a",
+        "expected": true,
+        "probability": 0.9778386508193306,
+        "latencyMs": 760
+      },
+      {
+        "id": "k17b",
+        "expected": false,
+        "probability": 0.4866159948227,
+        "latencyMs": 760
+      },
+      {
+        "id": "k18",
+        "expected": false,
+        "probability": 0.5895636043639576,
+        "latencyMs": 402
+      },
+      {
+        "id": "k20a",
+        "expected": true,
+        "probability": 0.9691139431761236,
+        "latencyMs": 758
+      },
+      {
+        "id": "k20b",
+        "expected": false,
+        "probability": 0.17172158363126647,
+        "latencyMs": 758
+      },
+      {
+        "id": "k21a",
+        "expected": true,
+        "probability": 0.7584983820059042,
+        "latencyMs": 794
+      },
+      {
+        "id": "k21b",
+        "expected": false,
+        "probability": 0.16466857595649853,
+        "latencyMs": 794
+      },
+      {
+        "id": "k22",
+        "expected": false,
+        "probability": 0.5406515153822855,
+        "latencyMs": 427
+      },
+      {
+        "id": "k24a",
+        "expected": false,
+        "probability": 0.4593380635615892,
+        "latencyMs": 753
+      },
+      {
+        "id": "k24b",
+        "expected": false,
+        "probability": 0.510655220240004,
+        "latencyMs": 753
+      },
+      {
+        "id": "r01a",
+        "expected": false,
+        "probability": 0.9041366440286744,
+        "latencyMs": 750
+      },
+      {
+        "id": "r01b",
+        "expected": false,
+        "probability": 0.5761186309987486,
+        "latencyMs": 750
+      },
+      {
+        "id": "r02",
+        "expected": false,
+        "probability": 0.4854491324348239,
+        "latencyMs": 457
+      },
+      {
+        "id": "r03",
+        "expected": false,
+        "probability": 0.6863080477079643,
+        "latencyMs": 631
+      },
+      {
+        "id": "r04a",
+        "expected": true,
+        "probability": 0.9275610330664654,
+        "latencyMs": 1137
+      },
+      {
+        "id": "r04b",
+        "expected": true,
+        "probability": 0.7909194856889082,
+        "latencyMs": 1137
+      },
+      {
+        "id": "r04c",
+        "expected": false,
+        "probability": 0.2246851249818391,
+        "latencyMs": 1137
+      },
+      {
+        "id": "r05",
+        "expected": false,
+        "probability": 0.3774568527002451,
+        "latencyMs": 437
+      },
+      {
+        "id": "r06",
+        "expected": false,
+        "probability": 0.6727273977071803,
+        "latencyMs": 430
+      },
+      {
+        "id": "r07a",
+        "expected": false,
+        "probability": 0.5312654205434841,
+        "latencyMs": 764
+      },
+      {
+        "id": "r07b",
+        "expected": false,
+        "probability": 0.27651077548233916,
+        "latencyMs": 764
+      },
+      {
+        "id": "r08a",
+        "expected": false,
+        "probability": 0.8065691884213609,
+        "latencyMs": 1098
+      },
+      {
+        "id": "r08b",
+        "expected": true,
+        "probability": 0.9701603871187586,
+        "latencyMs": 1098
+      },
+      {
+        "id": "r08c",
+        "expected": false,
+        "probability": 0.42614900278115025,
+        "latencyMs": 1098
+      },
+      {
+        "id": "r09a",
+        "expected": true,
+        "probability": 0.9644670432158426,
+        "latencyMs": 756
+      },
+      {
+        "id": "r09b",
+        "expected": false,
+        "probability": 0.5631752658031897,
+        "latencyMs": 756
+      },
+      {
+        "id": "r10",
+        "expected": false,
+        "probability": 0.5667979952899813,
+        "latencyMs": 479
+      },
+      {
+        "id": "r11",
+        "expected": false,
+        "probability": 0.7429367660326892,
+        "latencyMs": 419
+      },
+      {
+        "id": "r12",
+        "expected": false,
+        "probability": 0.5348754125014157,
+        "latencyMs": 418
+      },
+      {
+        "id": "r13a",
+        "expected": false,
+        "probability": 0.3871715726812035,
+        "latencyMs": 771
+      },
+      {
+        "id": "r13b",
+        "expected": false,
+        "probability": 0.1396187075787943,
+        "latencyMs": 771
+      },
+      {
+        "id": "r14",
+        "expected": false,
+        "probability": 0.48854694468016135,
+        "latencyMs": 516
+      },
+      {
+        "id": "r15",
+        "expected": false,
+        "probability": 0.907623092182949,
+        "latencyMs": 430
+      },
+      {
+        "id": "r16a",
+        "expected": true,
+        "probability": 0.9286240166002745,
+        "latencyMs": 807
+      },
+      {
+        "id": "r16b",
+        "expected": false,
+        "probability": 0.4452218767212827,
+        "latencyMs": 807
+      },
+      {
+        "id": "r17",
+        "expected": false,
+        "probability": 0.17124870239227358,
+        "latencyMs": 433
+      },
+      {
+        "id": "r18",
+        "expected": false,
+        "probability": 0.3946287397363792,
+        "latencyMs": 423
+      },
+      {
+        "id": "r20",
+        "expected": true,
+        "probability": 0.8805818315829946,
+        "latencyMs": 434
+      },
+      {
+        "id": "m01a",
+        "expected": true,
+        "probability": 0.9583492488254538,
+        "latencyMs": 1110
+      },
+      {
+        "id": "m01b",
+        "expected": true,
+        "probability": 0.6152359610922103,
+        "latencyMs": 1110
+      },
+      {
+        "id": "m01c",
+        "expected": false,
+        "probability": 0.4017354798693388,
+        "latencyMs": 1110
+      },
+      {
+        "id": "m02a",
+        "expected": true,
+        "probability": 0.7109321776526288,
+        "latencyMs": 1094
+      },
+      {
+        "id": "m02b",
+        "expected": true,
+        "probability": 0.8414527117622294,
+        "latencyMs": 1094
+      },
+      {
+        "id": "m02c",
+        "expected": false,
+        "probability": 0.47208782216259165,
+        "latencyMs": 1094
+      },
+      {
+        "id": "m03a",
+        "expected": false,
+        "probability": 0.7386738607541271,
+        "latencyMs": 1106
+      },
+      {
+        "id": "m03b",
+        "expected": false,
+        "probability": 0.8532096888644485,
+        "latencyMs": 1106
+      },
+      {
+        "id": "m03c",
+        "expected": false,
+        "probability": 0.24872125163137543,
+        "latencyMs": 1106
+      },
+      {
+        "id": "m04a",
+        "expected": true,
+        "probability": 0.9467780326684034,
+        "latencyMs": 778
+      },
+      {
+        "id": "m04b",
+        "expected": false,
+        "probability": 0.17909212876697633,
+        "latencyMs": 778
+      },
+      {
+        "id": "m05a",
+        "expected": true,
+        "probability": 0.9422431169407525,
+        "latencyMs": 1109
+      },
+      {
+        "id": "m05b",
+        "expected": true,
+        "probability": 0.30472741491393146,
+        "latencyMs": 1109
+      },
+      {
+        "id": "m05c",
+        "expected": false,
+        "probability": 0.26166243150938767,
+        "latencyMs": 1109
+      },
+      {
+        "id": "m06a",
+        "expected": false,
+        "probability": 0.3118090058352426,
+        "latencyMs": 768
+      },
+      {
+        "id": "m06b",
+        "expected": true,
+        "probability": 0.9808563108855716,
+        "latencyMs": 768
+      },
+      {
+        "id": "m07a",
+        "expected": false,
+        "probability": 0.4862948424311545,
+        "latencyMs": 792
+      },
+      {
+        "id": "m07b",
+        "expected": false,
+        "probability": 0.3233112443666055,
+        "latencyMs": 792
+      },
+      {
+        "id": "m08a",
+        "expected": false,
+        "probability": 0.25075006445510906,
+        "latencyMs": 738
+      },
+      {
+        "id": "m08b",
+        "expected": false,
+        "probability": 0.6987539987375075,
+        "latencyMs": 738
+      },
+      {
+        "id": "m09a",
+        "expected": false,
+        "probability": 0.14392263303956712,
+        "latencyMs": 769
+      },
+      {
+        "id": "m09b",
+        "expected": false,
+        "probability": 0.32749562511794056,
+        "latencyMs": 769
+      },
+      {
+        "id": "m10",
+        "expected": true,
+        "probability": 0.9559570239916421,
+        "latencyMs": 427
+      },
+      {
+        "id": "m11a",
+        "expected": false,
+        "probability": 0.39179947185969144,
+        "latencyMs": 814
+      },
+      {
+        "id": "m11b",
+        "expected": false,
+        "probability": 0.41345032170359663,
+        "latencyMs": 814
+      },
+      {
+        "id": "m12a",
+        "expected": false,
+        "probability": 0.7876690980743767,
+        "latencyMs": 739
+      },
+      {
+        "id": "m12b",
+        "expected": false,
+        "probability": 0.4810343226847634,
+        "latencyMs": 739
+      },
+      {
+        "id": "m13a",
+        "expected": true,
+        "probability": 0.9765290489472216,
+        "latencyMs": 1107
+      },
+      {
+        "id": "m13b",
+        "expected": true,
+        "probability": 0.968095107107925,
+        "latencyMs": 1107
+      },
+      {
+        "id": "m13c",
+        "expected": false,
+        "probability": 0.32635822844576745,
+        "latencyMs": 1107
+      },
+      {
+        "id": "m14a",
+        "expected": true,
+        "probability": 0.9567700166598445,
+        "latencyMs": 761
+      },
+      {
+        "id": "m14b",
+        "expected": false,
+        "probability": 0.37753842763071693,
+        "latencyMs": 761
+      },
+      {
+        "id": "m15",
+        "expected": false,
+        "probability": 0.3387095457844909,
+        "latencyMs": 431
+      },
+      {
+        "id": "m16a",
+        "expected": false,
+        "probability": 0.6227268895673164,
+        "latencyMs": 760
+      },
+      {
+        "id": "m16b",
+        "expected": false,
+        "probability": 0.5229564326852729,
+        "latencyMs": 760
+      },
+      {
+        "id": "m17a",
+        "expected": false,
+        "probability": 0.6895482043666815,
+        "latencyMs": 770
+      },
+      {
+        "id": "m17b",
+        "expected": false,
+        "probability": 0.42770482093508105,
+        "latencyMs": 770
+      },
+      {
+        "id": "m18",
+        "expected": true,
+        "probability": 0.8862063106650102,
+        "latencyMs": 421
+      },
+      {
+        "id": "m19",
+        "expected": false,
+        "probability": 0.5889112953874672,
+        "latencyMs": 426
+      },
+      {
+        "id": "m20a",
+        "expected": false,
+        "probability": 0.16063601462107108,
+        "latencyMs": 759
+      },
+      {
+        "id": "m20b",
+        "expected": false,
+        "probability": 0.2022843311055863,
+        "latencyMs": 759
+      },
+      {
+        "id": "m21",
+        "expected": false,
+        "probability": 0.3539697254307894,
+        "latencyMs": 443
+      },
+      {
+        "id": "m22",
+        "expected": false,
+        "probability": 0.6536172008116624,
+        "latencyMs": 422
+      },
+      {
+        "id": "m23a",
+        "expected": false,
+        "probability": 0.7687833699228804,
+        "latencyMs": 763
+      },
+      {
+        "id": "m23b",
+        "expected": false,
+        "probability": 0.3466320055190852,
+        "latencyMs": 763
+      }
+    ]
+  }
+}
