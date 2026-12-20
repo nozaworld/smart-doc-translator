@@ -38,7 +38,7 @@ pnpm dev
 
 `pnpm dev`はWXTの開発サーバを起動し，拡張機能を読み込んだChromeを開く．検査は`mise run lint`，ビルドは`pnpm build`で行い，ビルドの結果は`.output/`に出る．
 
-開発の規約は[AGENTS.md](AGENTS.md)，検査のスクリプトは[scripts/README.md](scripts/README.md)にある．
+開発の規約は[AGENTS.md](AGENTS.md)，検査のスクリプトは[scripts/README.md](scripts/README.md)にある．技術検証の手順は[spike/README.md](spike/README.md)にある．
 
 ## 設計の理由
 
