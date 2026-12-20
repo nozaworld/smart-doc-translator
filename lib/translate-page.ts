@@ -90,7 +90,7 @@ export async function translateBlock(
 }
 
 export async function translatePage(doc: Document, deps: PageDeps): Promise<PageResult> {
-  const blocks = extractBlocks(contentRoot(doc));
+  const blocks = extractBlocks(contentRoot(doc), { path: doc.location?.pathname ?? "", title: doc.title });
   const extra = new Set([...codeWords(blocks), ...Object.keys(deps.dictionary)]);
   const { capitalized, candidates, rules } = collect(blocks, extra);
   const toAsk = undecided(candidates, deps.dictionary);

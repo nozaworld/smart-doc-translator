@@ -90,3 +90,34 @@ describe("scanTerms（見出し）", () => {
     expect(scanTerms("Cluster Architecture", new Set(), false).capitalized).toEqual(["Architecture"]);
   });
 });
+
+describe("extractBlocks（グロッサリーの見出し語）", () => {
+  it("Kubernetesのグロッサリーの見出し語はcodeと同じく残す", () => {
+    const blocks = extractBlocks(
+      root(
+        '<ul class="glossary-terms"><li><div class="term-name"><span class="glossary-term-name">Admission Controller</span></div><div class="term-definition"><p>A piece of code.</p></div></li></ul>',
+      ),
+    );
+    expect(blocks.map((block) => block.segments.map((segment) => segment.kind))).toEqual([["code"], ["text"]]);
+  });
+
+  it("dtのブロックは訳さず，dfnはcodeと同じく残す", () => {
+    const blocks = extractBlocks(root("<dl><dt>Pod</dt><dd>A <dfn>Pod</dfn> is a group of containers.</dd></dl>"));
+    expect(blocks.map((block) => block.element.tagName)).toEqual(["DD"]);
+    expect(blocks[0]?.segments.map((segment) => segment.kind)).toEqual(["text", "code", "text"]);
+  });
+
+  it("長いdfnは見出し語として扱わない", () => {
+    const blocks = extractBlocks(root("<p><dfn>one two three four five six seven</dfn> is long.</p>"));
+    expect(blocks[0]?.segments.map((segment) => segment.kind)).toEqual(["text", "text"]);
+  });
+
+  it("グロッサリーのページでは，リンク1つだけの短い項目と，各語のページのh1を訳さない", () => {
+    const html =
+      '<h1>Closure</h1><ul><li><a href="#">Closure</a></li><li>See <a href="#">this page</a> for more.</li></ul>';
+    const blocks = extractBlocks(root(html), { path: "/en-US/docs/Glossary/Closure", title: "Closure - MDN" });
+    expect(blocks.map((block) => blockText(block.segments))).toEqual(["See this page for more."]);
+    const other = extractBlocks(root(html), { path: "/docs/guide", title: "Guide" });
+    expect(other).toHaveLength(3);
+  });
+});

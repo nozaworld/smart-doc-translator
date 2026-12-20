@@ -17,6 +17,47 @@ const SKIP_SELECTOR = "pre, code, kbd, samp, script, style, noscript, textarea, 
 
 const CODE_TAGS = new Set(["CODE", "KBD", "SAMP", "VAR"]);
 
+const HEADWORD_SELECTOR =
+  "dfn, [class*='term-name'], [class*='glossary-term'], [class*='headword'], [itemtype*='DefinedTerm'] [itemprop='name']";
+
+const MAX_HEADWORD_WORDS = 6;
+
+export type PageContext = {
+  path: string;
+  title: string;
+};
+
+function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function isHeadword(element: Element): boolean {
+  return element.matches(HEADWORD_SELECTOR) && wordCount(element.textContent ?? "") <= MAX_HEADWORD_WORDS;
+}
+
+export function isGlossaryPage(context: PageContext): boolean {
+  return /glossary/i.test(context.path) || /glossary/i.test(context.title);
+}
+
+function isGlossaryEntryHeading(element: Element, context: PageContext): boolean {
+  return element.tagName === "H1" && /\/glossary\/[^/]+\/?$/i.test(context.path);
+}
+
+function isLinkOnlyItem(ownNodes: ChildNode[]): boolean {
+  const meaningful = ownNodes.filter(
+    (node) => node.nodeType !== Node.TEXT_NODE || (node.textContent ?? "").trim() !== "",
+  );
+  if (meaningful.length !== 1) return false;
+  const only = meaningful[0];
+  if (!(only instanceof Element)) return false;
+  const link = only.tagName === "A" ? only : only.querySelector("a");
+  return (
+    link !== null &&
+    link.textContent?.trim() === only.textContent?.trim() &&
+    wordCount(only.textContent ?? "") <= MAX_HEADWORD_WORDS
+  );
+}
+
 const URL_PATTERN = /https?:\/\/[^\s)\]>"']+/g;
 
 const IDENTIFIER_PATTERN =
@@ -35,7 +76,7 @@ function collectSegments(node: Node, segments: Segment[]): void {
     return;
   }
   if (!(node instanceof Element)) return;
-  if (CODE_TAGS.has(node.tagName)) {
+  if (CODE_TAGS.has(node.tagName) || isHeadword(node)) {
     segments.push({ kind: "code", element: node, text: node.textContent ?? "" });
     return;
   }
@@ -51,10 +92,12 @@ export function blockText(segments: Segment[]): string {
   return segments.map((segment) => segment.text).join("");
 }
 
-export function extractBlocks(root: ParentNode): Block[] {
+export function extractBlocks(root: ParentNode, context: PageContext = { path: "", title: "" }): Block[] {
   const blocks: Block[] = [];
+  const glossary = isGlossaryPage(context);
   for (const element of Array.from(root.querySelectorAll<HTMLElement>(BLOCK_SELECTOR))) {
     if (element.closest(SKIP_SELECTOR)) continue;
+    if (element.tagName === "DT" || isGlossaryEntryHeading(element, context)) continue;
     const ownNodes: ChildNode[] = [];
     for (const child of Array.from(element.childNodes)) {
       if (containsBlock(child)) break;
@@ -64,6 +107,7 @@ export function extractBlocks(root: ParentNode): Block[] {
     for (const node of ownNodes) collectSegments(node, segments);
     const text = blockText(segments).trim();
     if (!/[A-Za-z]{2,}/.test(text)) continue;
+    if (glossary && element.tagName === "LI" && isLinkOnlyItem(ownNodes)) continue;
     blocks.push({ element, ownNodes, segments });
   }
   return blocks;
