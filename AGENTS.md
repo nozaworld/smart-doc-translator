@@ -17,6 +17,7 @@
 .claude/          Claude Codeの権限の設定（settings.json），共有のskill（skills/）
 entrypoints/      WXTのエントリーポイント（background・content scriptなど）
 tests/            Vitestのテスト
+spike/            issue #1の技術検証のデータと処理（検証が終わったら削除する．spike/README.md）
 scripts/          検査とGitHubの設定のシェルスクリプト
 docs/design/      テーマごとの設計の理由（docs/design/README.md）
 wxt.config.ts     WXTの設定（manifestの内容）
