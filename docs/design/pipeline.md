@@ -25,7 +25,7 @@ Gemini Nano（Prompt API）による判定は，作者のPCで`unavailable`だ�
 ### トレードオフ
 
 - tev1を使うには，利用者がOllamaとtev1を入れておく．Ollamaが起動していないときは，ルールと辞書だけで判定する．
-- 拡張機能のoriginからOllamaを呼ぶときのCORSは未検証である．検証は`http://127.0.0.1`で配信したページから行った．拡張機能から呼べなければ，`OLLAMA_ORIGINS`の設定を手順に加える．
+- 拡張機能のorigin（`chrome-extension://`）からのリクエストを，Ollamaは既定で403で拒否する．`OLLAMA_ORIGINS`に`chrome-extension://*`を入れて起動し直すと，`/api/version`が200，`/v1/systemone`の事前確認が204を返した（2026-12-20）．この設定は，利用者がOllamaを入れるときの手順に含める．
 - 評価データの正解はAIエージェントの下書きのままである．別の文書の評価データで正答率が80%を下回れば，判定の構成を決め直す．
 
 ## 翻訳はTranslator APIで行う
