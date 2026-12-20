@@ -4,6 +4,11 @@ import { isJudgeMessage } from "@/lib/messages";
 import { modelItem } from "@/lib/settings";
 
 export default defineBackground(() => {
+  browser.action.onClicked.addListener(async (tab) => {
+    if (tab.id === undefined) return;
+    await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ["/content-scripts/translate.js"] });
+  });
+
   browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!isJudgeMessage(message)) return false;
     void (async () => {
