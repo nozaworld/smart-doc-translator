@@ -1,0 +1,8 @@
+{
+  "extName": { "message": "Smart Doc Translator" },
+  "extDescription": {
+    "message": "英語の公式ドキュメントを，技術用語を英語のまま残して日本語に訳す．"
+  },
+  "actionTitle": { "message": "このページを訳す（もう一度押すと原文に戻す）" },
+  "keepMenuTitle": { "message": "「%s」を訳さない語に登録" }
+}

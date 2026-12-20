@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Smart Doc Translator</title>
+  <rect width="128" height="128" rx="26" fill="#1d4f91"/>
+  <rect x="12" y="14" width="58" height="58" rx="12" fill="none" stroke="#ffffff" stroke-width="7"/>
+  <text x="41" y="61" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="48" fill="#ffffff" text-anchor="middle">A</text>
+  <text x="88" y="113" font-family="Hiragino Sans, Hiragino Kaku Gothic ProN, sans-serif" font-weight="700" font-size="54" fill="#ffd24d" text-anchor="middle">あ</text>
+</svg>

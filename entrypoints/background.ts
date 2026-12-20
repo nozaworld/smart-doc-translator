@@ -18,7 +18,7 @@ export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(() => {
     browser.contextMenus.create({
       id: KEEP_MENU_ID,
-      title: "「%s」を訳さない語に登録",
+      title: browser.i18n.getMessage("keepMenuTitle"),
       contexts: ["selection"],
     });
   });
