@@ -1,4 +1,12 @@
-import { type Block, codeWords, extractBlocks, findCandidates, findRuleTerms, type TermHit } from "./extract";
+import {
+  ACRONYM_PATTERN,
+  type Block,
+  codeWords,
+  extractBlocks,
+  findRuleTerms,
+  scanTerms,
+  type TermHit,
+} from "./extract";
 import { type Dictionary, keepTerms, type Tev1Result, undecided } from "./judge";
 import { type Applied, applyNodes, maskBlock, restoreNodes } from "./mask";
 
@@ -16,46 +24,73 @@ export type PageDeps = {
   judge: (hits: TermHit[]) => Promise<Tev1Result>;
   translate: (text: string) => Promise<string>;
   progress: Progress;
+  concurrency?: number;
+};
+
+type Collected = {
+  capitalized: Set<string>;
+  candidates: TermHit[];
+  rules: Map<Block, string[]>;
 };
 
 export function contentRoot(doc: Document): ParentNode {
   return doc.querySelector("main, article, [role='main']") ?? doc.body;
 }
 
-function collectHits(blocks: Block[], extra: ReadonlySet<string>): { hits: TermHit[]; rules: Map<Block, string[]> } {
-  const hits = new Map<string, TermHit>();
+function isHeading(block: Block): boolean {
+  return /^H[1-6]$/.test(block.element.tagName);
+}
+
+function collect(blocks: Block[], extra: ReadonlySet<string>): Collected {
+  const capitalized = new Set<string>();
+  const candidates = new Map<string, TermHit>();
   const rules = new Map<Block, string[]>();
   for (const block of blocks) {
     const text = maskBlock(block.segments, []).text;
     rules.set(block, findRuleTerms(text));
-    for (const hit of findCandidates(text, extra)) if (!hits.has(hit.term)) hits.set(hit.term, hit);
+    const scanned = scanTerms(text, extra);
+    for (const word of scanned.capitalized) {
+      if (!isHeading(block) || ACRONYM_PATTERN.test(word)) capitalized.add(word);
+    }
+    for (const hit of scanned.candidates) if (!candidates.has(hit.term)) candidates.set(hit.term, hit);
   }
-  return { hits: [...hits.values()], rules };
+  return { capitalized, candidates: [...candidates.values()].filter((hit) => !capitalized.has(hit.term)), rules };
 }
 
 export async function translatePage(doc: Document, deps: PageDeps): Promise<PageResult> {
   const blocks = extractBlocks(contentRoot(doc));
   const extra = new Set([...codeWords(blocks), ...Object.keys(deps.dictionary)]);
-  const { hits, rules } = collectHits(blocks, extra);
-  const toAsk = undecided(hits, deps.dictionary);
+  const { capitalized, candidates, rules } = collect(blocks, extra);
+  const toAsk = undecided(candidates, deps.dictionary);
   const tev1 = toAsk.length > 0 ? await deps.judge(toAsk) : { reachable: true, probabilities: {} };
-  const keep = keepTerms(hits, deps.dictionary, tev1.probabilities);
+  const capitalHits = [...capitalized].map((term) => ({ term, sentence: "" }));
+  const probabilities: Record<string, number | null> = { ...tev1.probabilities };
+  for (const term of capitalized) probabilities[term] = 1;
+  const keep = keepTerms([...capitalHits, ...candidates], deps.dictionary, probabilities);
+
   const applied: Applied[] = [];
   let failed = 0;
   let done = 0;
-  for (const block of blocks) {
-    const masked = maskBlock(block.segments, [...keep, ...(rules.get(block) ?? [])]);
-    if (/[A-Za-z]{2,}/.test(masked.text.replace(/⟦\d+⟧/g, ""))) {
-      try {
-        const nodes = restoreNodes(await deps.translate(masked.text), masked, doc);
-        if (nodes) applied.push(applyNodes(block, nodes));
-        else failed += 1;
-      } catch {
-        failed += 1;
+  let next = 0;
+  async function worker(): Promise<void> {
+    while (next < blocks.length) {
+      const block = blocks[next];
+      next += 1;
+      if (!block) return;
+      const masked = maskBlock(block.segments, [...keep, ...(rules.get(block) ?? [])]);
+      if (/[A-Za-z]{2,}/.test(masked.text.replace(/⟦\d+⟧/g, ""))) {
+        try {
+          const nodes = restoreNodes(await deps.translate(masked.text), masked, doc);
+          if (nodes) applied.push(applyNodes(block, nodes));
+          else failed += 1;
+        } catch {
+          failed += 1;
+        }
       }
+      done += 1;
+      deps.progress(done, blocks.length);
     }
-    done += 1;
-    deps.progress(done, blocks.length);
   }
+  await Promise.all(Array.from({ length: Math.min(deps.concurrency ?? 4, blocks.length) }, worker));
   return { applied, translated: applied.length, failed, reachable: tev1.reachable };
 }

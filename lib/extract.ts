@@ -84,16 +84,17 @@ export function findRuleTerms(text: string): string[] {
   return [...terms];
 }
 
-function isCandidateWord(word: string, atSentenceStart: boolean, extraTerms: ReadonlySet<string>): boolean {
-  if (extraTerms.has(word)) return true;
-  if (/^[A-Z]{2,}[a-z]?$/.test(word)) return true;
-  if (atSentenceStart) return false;
-  return /^[A-Z][a-z]/.test(word) && word.length >= 2;
-}
+export type ScannedTerms = {
+  capitalized: string[];
+  candidates: TermHit[];
+};
 
-export function findCandidates(text: string, extraTerms: ReadonlySet<string> = new Set()): TermHit[] {
+export const ACRONYM_PATTERN = /^[A-Z]{2,}[a-z]?$/;
+
+export function scanTerms(text: string, extraTerms: ReadonlySet<string> = new Set()): ScannedTerms {
   const ruleTerms = new Set(findRuleTerms(text));
-  const hits = new Map<string, TermHit>();
+  const capitalized = new Set<string>();
+  const candidates = new Map<string, TermHit>();
   for (const sentence of splitSentences(text)) {
     const stripped = sentence.replace(URL_PATTERN, " ");
     let first = true;
@@ -101,11 +102,15 @@ export function findCandidates(text: string, extraTerms: ReadonlySet<string> = n
       const word = match[0];
       const atStart = first;
       first = false;
-      if (ruleTerms.has(word) || hits.has(word)) continue;
-      if (isCandidateWord(word, atStart, extraTerms)) hits.set(word, { term: word, sentence });
+      if (ruleTerms.has(word)) continue;
+      if (ACRONYM_PATTERN.test(word) || (!atStart && word.length >= 2 && /^[A-Z]/.test(word))) {
+        capitalized.add(word);
+      } else if (extraTerms.has(word) && !candidates.has(word)) {
+        candidates.set(word, { term: word, sentence });
+      }
     }
   }
-  return [...hits.values()];
+  return { capitalized: [...capitalized], candidates: [...candidates.values()] };
 }
 
 export function codeWords(blocks: Block[]): Set<string> {

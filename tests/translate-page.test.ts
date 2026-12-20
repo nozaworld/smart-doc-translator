@@ -9,34 +9,52 @@ function page(html: string): Document {
 }
 
 describe("translatePage", () => {
-  it("判定した語とcodeを残して訳し，元に戻せる", async () => {
+  it("大文字の語とcodeを残し，codeに現れる小文字の語はtev1で判定し，元に戻せる", async () => {
     const doc = page(
-      "<nav><p>Home Menu</p></nav><main><p>Run <code>kubectl</code> on the Pod and Service.</p><pre>ignored</pre></main>",
+      "<nav><p>Home Menu</p></nav><main><p>Run <code>kubectl</code> on the Pod and Service with kubectl.</p><pre>ignored</pre></main>",
     );
     const asked: string[] = [];
     const result = await translatePage(doc, {
       dictionary: { Service: "translate" },
       judge: async (hits) => {
         asked.push(...hits.map((hit) => hit.term));
-        return { reachable: true, probabilities: { Pod: 0.95 } };
+        return { reachable: true, probabilities: { kubectl: 0.95 } };
       },
       translate: async (text) => {
-        expect(text).toBe("Run ⟦0⟧ on the ⟦1⟧ and Service.");
-        return "⟦1⟧とサービスで⟦0⟧を実行する．";
+        expect(text).toBe("Run ⟦0⟧ on the ⟦2⟧ and Service with ⟦1⟧.");
+        return "⟦2⟧とサービスで⟦1⟧の⟦0⟧を実行する．";
       },
       progress: () => {},
     });
-    expect(asked).toEqual(["Pod"]);
+    expect(asked).toEqual(["kubectl"]);
     expect(result).toMatchObject({ translated: 1, failed: 0, reachable: true });
-    expect(doc.querySelector("main p")?.innerHTML).toBe("Podとサービスで<code>kubectl</code>を実行する．");
+    expect(doc.querySelector("main p")?.innerHTML).toBe("Podとサービスでkubectlの<code>kubectl</code>を実行する．");
     for (const applied of result.applied) revert(applied);
-    expect(doc.querySelector("main p")?.innerHTML).toBe("Run <code>kubectl</code> on the Pod and Service.");
+    expect(doc.querySelector("main p")?.innerHTML).toBe(
+      "Run <code>kubectl</code> on the Pod and Service with kubectl.",
+    );
+  });
+
+  it("見出しでは，本文で大文字だった語と略語だけを残す", async () => {
+    const doc = page("<main><h2>Resource Sharing for Pods and HTTP</h2><p>Each Pod runs.</p></main>");
+    const sent: string[] = [];
+    await translatePage(doc, {
+      dictionary: {},
+      judge: async () => ({ reachable: true, probabilities: {} }),
+      translate: async (text) => {
+        sent.push(text);
+        return text;
+      },
+      progress: () => {},
+      concurrency: 1,
+    });
+    expect(sent).toEqual(["Resource Sharing for ⟦1⟧ and ⟦0⟧", "Each ⟦0⟧ runs."]);
   });
 
   it("プレースホルダが崩れたブロックは原文のまま残す", async () => {
     const doc = page("<main><p>Create a Pod now.</p></main>");
     const result = await translatePage(doc, {
-      dictionary: { Pod: "keep" },
+      dictionary: {},
       judge: async () => ({ reachable: true, probabilities: {} }),
       translate: async () => "ポッドを今作る．",
       progress: () => {},
@@ -46,11 +64,11 @@ describe("translatePage", () => {
   });
 
   it("Ollamaに届かないことを返す", async () => {
-    const doc = page("<main><p>Create a Deployment now.</p></main>");
+    const doc = page("<main><p>Use <code>props</code> to pass props.</p></main>");
     const result = await translatePage(doc, {
       dictionary: {},
       judge: async () => ({ reachable: false, probabilities: {} }),
-      translate: async () => "Deploymentを今作る．",
+      translate: async () => "⟦0⟧でpropsを渡す．",
       progress: () => {},
     });
     expect(result).toMatchObject({ translated: 1, reachable: false });

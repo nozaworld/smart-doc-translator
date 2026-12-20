@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { blockText, codeWords, extractBlocks, findCandidates, findRuleTerms, splitSentences } from "../lib/extract";
+import { blockText, codeWords, extractBlocks, findRuleTerms, scanTerms, splitSentences } from "../lib/extract";
 
 function root(html: string): HTMLElement {
   const container = document.createElement("div");
@@ -58,18 +58,14 @@ describe("findRuleTerms", () => {
   });
 });
 
-describe("findCandidates", () => {
-  it("文中の大文字で始まる語と略語を拾い，文頭の語とルールの語を除く", () => {
-    const hits = findCandidates("The Pod sends an HTTP request. A Deployment manages a ReplicaSet.");
-    expect(hits).toEqual([
-      { term: "Pod", sentence: "The Pod sends an HTTP request." },
-      { term: "HTTP", sentence: "The Pod sends an HTTP request." },
-      { term: "Deployment", sentence: "A Deployment manages a ReplicaSet." },
-    ]);
-  });
-
-  it("追加の語は小文字でも拾う", () => {
-    expect(findCandidates("Pass props to the child.", new Set(["props"])).map((hit) => hit.term)).toEqual(["props"]);
+describe("scanTerms", () => {
+  it("文中の大文字で始まる語と略語はcapitalizedに，codeに現れる小文字の語は候補にする", () => {
+    const scanned = scanTerms(
+      "The Pod sends an HTTP request with props. HTTP is used by a ReplicaSet and I.",
+      new Set(["props"]),
+    );
+    expect(scanned.capitalized).toEqual(["Pod", "HTTP"]);
+    expect(scanned.candidates).toEqual([{ term: "props", sentence: "The Pod sends an HTTP request with props." }]);
   });
 });
 
