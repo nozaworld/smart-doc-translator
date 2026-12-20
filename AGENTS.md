@@ -1,6 +1,6 @@
 # このリポジトリについて
 
-英語の公式ドキュメントを，技術用語を英語のまま残して日本語に訳すChrome拡張を作るリポジトリ．ローカルLLMのtev1（Ollama）で用語を英語のまま残すかを判定し，ChromeのTranslator APIとGemini Nano（Prompt API）で訳す．リポジトリはpublicにする．
+英語の公式ドキュメントを，技術用語を英語のまま残して日本語に訳すChrome拡張を作るリポジトリ．ローカルLLMのtev1（Ollama）で用語を英語のまま残すかを判定し，ChromeのTranslator APIで訳す．Gemini Nano（Prompt API）への切り替えは，使える環境を確かめてから決める．リポジトリはpublicにする．
 
 人とAIエージェント（Claude Codeほか）が共通で読む開発ガイド．`CLAUDE.md`は`@AGENTS.md`の1行でこのファイルを読み込むだけなので，編集はこのファイルに対して行う．
 
