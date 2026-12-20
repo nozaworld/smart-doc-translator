@@ -340,12 +340,43 @@ element("placeholder-run").addEventListener("click", async () => {
   }
 });
 
-element("download").addEventListener("click", () => {
+const DOWNLOAD_URL_LIFETIME_MS = 60_000;
+
+function resultsJson(): string {
   results.savedAt = new Date().toISOString();
-  const blob = new Blob([JSON.stringify(results, null, 2)], { type: "application/json" });
+  return JSON.stringify(results, null, 2);
+}
+
+element("download").addEventListener("click", () => {
+  const json = resultsJson();
+  element<HTMLTextAreaElement>("results-json").value = json;
+  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
+  link.href = url;
   link.download = `spike-results-${Date.now()}.json`;
+  document.body.append(link);
   link.click();
-  URL.revokeObjectURL(link.href);
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_URL_LIFETIME_MS);
+  element<HTMLParagraphElement>("save-status").textContent =
+    `${link.download} のダウンロードを始めた．保存されなければ，下の欄の中身をコピーする`;
+});
+
+element("show-json").addEventListener("click", () => {
+  element<HTMLTextAreaElement>("results-json").value = resultsJson();
+});
+
+element("copy-json").addEventListener("click", async () => {
+  const textarea = element<HTMLTextAreaElement>("results-json");
+  if (textarea.value === "") {
+    textarea.value = resultsJson();
+  }
+  try {
+    await navigator.clipboard.writeText(textarea.value);
+    element<HTMLParagraphElement>("save-status").textContent = "結果のJSONをクリップボードにコピーした";
+  } catch (error) {
+    textarea.select();
+    element<HTMLParagraphElement>("save-status").textContent =
+      `コピーに失敗した（${errorMessage(error)}）．欄を選択したので，⌘Cでコピーする`;
+  }
 });
