@@ -121,12 +121,13 @@ describe("translatePage", () => {
     );
   });
 
-  it("見出しでは，本文で大文字だった語と略語だけを残す", async () => {
-    const doc = page("<main><h2>Resource Sharing for Pods and HTTP</h2><p>Each Pod runs.</p></main>");
+  it("見出しでも大文字の語を残し，先頭の語は次の語も大文字なら残す", async () => {
+    const doc = page("<main><h1>Cluster Architecture</h1><h2>About cgroup v2</h2><h2>The Kubernetes API</h2></main>");
     const fake = fakeTranslator({
-      "# Resource Sharing for Pods and HTTP": "# ポッドとHTTPのためのリソース共有",
-      "# Resource Sharing for ⟦0⟧ and HTTP": "# ⟦0⟧とHTTPのためのリソース共有",
-      "Each Pod runs.": "各Podが動く．",
+      "# Cluster Architecture": "# クラスター アーキテクチャ",
+      "# ⟦0⟧": "# ⟦0⟧",
+      "# About cgroup v2": "# cgroup v2 について",
+      "# The Kubernetes API": "# Kubernetes API",
     });
     await translatePage(doc, {
       dictionary: {},
@@ -135,7 +136,11 @@ describe("translatePage", () => {
       progress: () => {},
       concurrency: 1,
     });
-    expect(doc.querySelector("h2")?.textContent).toBe("PodsとHTTPのためのリソース共有");
+    expect([...doc.querySelectorAll("h1, h2")].map((h) => h.textContent)).toEqual([
+      "Cluster Architecture",
+      "cgroup v2 について",
+      "Kubernetes API",
+    ]);
   });
 
   it("codeのプレースホルダが崩れたブロックは原文のまま残す", async () => {

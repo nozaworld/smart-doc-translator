@@ -91,24 +91,28 @@ export type ScannedTerms = {
 
 export const ACRONYM_PATTERN = /^[A-Z]{2,}[a-z]?$/;
 
-export function scanTerms(text: string, extraTerms: ReadonlySet<string> = new Set()): ScannedTerms {
+const ARTICLES = new Set(["The", "A", "An"]);
+
+function isCapitalized(word: string): boolean {
+  return word.length >= 2 && /^[A-Z]/.test(word);
+}
+
+export function scanTerms(text: string, extraTerms: ReadonlySet<string> = new Set(), heading = false): ScannedTerms {
   const ruleTerms = new Set(findRuleTerms(text));
   const capitalized = new Set<string>();
   const candidates = new Map<string, TermHit>();
   for (const sentence of splitSentences(text)) {
-    const stripped = sentence.replace(URL_PATTERN, " ");
-    let first = true;
-    for (const match of stripped.matchAll(WORD_PATTERN)) {
-      const word = match[0];
-      const atStart = first;
-      first = false;
-      if (ruleTerms.has(word)) continue;
-      if (ACRONYM_PATTERN.test(word) || (!atStart && word.length >= 2 && /^[A-Z]/.test(word))) {
+    const words = [...sentence.replace(URL_PATTERN, " ").matchAll(WORD_PATTERN)].map((match) => match[0]);
+    words.forEach((word, index) => {
+      if (ruleTerms.has(word)) return;
+      const next = words[index + 1];
+      const keepsStart = heading && index === 0 && !ARTICLES.has(word) && next !== undefined && isCapitalized(next);
+      if (ACRONYM_PATTERN.test(word) || (isCapitalized(word) && (index > 0 || keepsStart))) {
         capitalized.add(word);
       } else if (extraTerms.has(word) && !candidates.has(word)) {
         candidates.set(word, { term: word, sentence });
       }
-    }
+    });
   }
   return { capitalized: [...capitalized], candidates: [...candidates.values()] };
 }

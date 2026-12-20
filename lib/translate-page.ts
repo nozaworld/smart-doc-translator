@@ -49,10 +49,8 @@ function collect(blocks: Block[], extra: ReadonlySet<string>): Collected {
   for (const block of blocks) {
     const text = maskBlock(block.segments, []).text;
     rules.set(block, findRuleTerms(text));
-    const scanned = scanTerms(text, extra);
-    for (const word of scanned.capitalized) {
-      if (!isHeading(block) || ACRONYM_PATTERN.test(word)) capitalized.add(word);
-    }
+    const scanned = scanTerms(text, extra, isHeading(block));
+    for (const word of scanned.capitalized) capitalized.add(word);
     for (const hit of scanned.candidates) if (!candidates.has(hit.term)) candidates.set(hit.term, hit);
   }
   return { capitalized, candidates: [...candidates.values()].filter((hit) => !capitalized.has(hit.term)), rules };

@@ -81,3 +81,12 @@ describe("findRuleTerms（版の表記）", () => {
     expect(findRuleTerms("Use cgroup v2 since v1.25, not dev2.")).toEqual(["v2", "v1.25"]);
   });
 });
+
+describe("scanTerms（見出し）", () => {
+  it("見出しの先頭の語は，次の語も大文字のときだけ残す", () => {
+    expect(scanTerms("Cluster Architecture", new Set(), true).capitalized).toEqual(["Cluster", "Architecture"]);
+    expect(scanTerms("About cgroup v2", new Set(), true).capitalized).toEqual([]);
+    expect(scanTerms("The Kubernetes API", new Set(), true).capitalized).toEqual(["Kubernetes", "API"]);
+    expect(scanTerms("Cluster Architecture", new Set(), false).capitalized).toEqual(["Architecture"]);
+  });
+});
