@@ -9,6 +9,7 @@ import {
 } from "./extract";
 import { type Dictionary, keepTerms, type Tev1Result, undecided } from "./judge";
 import { type Applied, applyNodes, maskBlock, restoreNodes } from "./mask";
+import { maskTerms } from "./placeholder";
 
 export type Progress = (done: number, total: number) => void;
 
@@ -57,6 +58,39 @@ function collect(blocks: Block[], extra: ReadonlySet<string>): Collected {
   return { capitalized, candidates: [...candidates.values()].filter((hit) => !capitalized.has(hit.term)), rules };
 }
 
+export function withArticles(text: string): string {
+  return text.replace(/(^|[.!?]\s+)(⟦\d+⟧)(?=\s+[a-z])/g, "$1The $2");
+}
+
+type Attempt = { nodes: ChildNode[] | null; missing: string[] };
+
+export async function translateBlock(
+  block: Block,
+  keep: string[],
+  translate: (text: string) => Promise<string>,
+  doc: Document,
+): Promise<ChildNode[] | null> {
+  const present = [
+    ...new Set(maskTerms(maskBlock(block.segments, []).text, keep).tokens.map((token) => token.surface)),
+  ];
+  async function attempt(masks: string[]): Promise<Attempt> {
+    const masked = maskBlock(block.segments, masks);
+    const translated = isHeading(block)
+      ? (await translate(`# ${masked.text}`)).replace(/^\s*#+\s*/, "")
+      : await translate(withArticles(masked.text));
+    const nodes = restoreNodes(translated, masked, doc);
+    const missing = present.filter((surface) => !masks.includes(surface) && !translated.includes(surface));
+    return { nodes, missing };
+  }
+  const plain = await attempt([]);
+  if (plain.nodes && plain.missing.length === 0) return plain.nodes;
+  const partial = plain.nodes ? await attempt(plain.missing) : null;
+  if (partial?.nodes && partial.missing.length === 0) return partial.nodes;
+  const full = await attempt(present);
+  if (full.nodes) return full.nodes;
+  return partial?.nodes ?? plain.nodes;
+}
+
 export async function translatePage(doc: Document, deps: PageDeps): Promise<PageResult> {
   const blocks = extractBlocks(contentRoot(doc));
   const extra = new Set([...codeWords(blocks), ...Object.keys(deps.dictionary)]);
@@ -77,13 +111,10 @@ export async function translatePage(doc: Document, deps: PageDeps): Promise<Page
       const block = blocks[next];
       next += 1;
       if (!block) return;
-      const masked = maskBlock(block.segments, [...keep, ...(rules.get(block) ?? [])]);
-      if (/[A-Za-z]{2,}/.test(masked.text.replace(/⟦\d+⟧/g, ""))) {
+      const base = maskBlock(block.segments, []).text;
+      if (/[A-Za-z]{2,}/.test(base.replace(/⟦\d+⟧/g, ""))) {
         try {
-          const translated = isHeading(block)
-            ? (await deps.translate(`# ${masked.text}`)).replace(/^\s*#+\s*/, "")
-            : await deps.translate(masked.text);
-          const nodes = restoreNodes(translated, masked, doc);
+          const nodes = await translateBlock(block, [...keep, ...(rules.get(block) ?? [])], deps.translate, doc);
           if (nodes) applied.push(applyNodes(block, nodes));
           else failed += 1;
         } catch {

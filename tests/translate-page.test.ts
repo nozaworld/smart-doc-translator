@@ -1,12 +1,98 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
+import { extractBlocks } from "../lib/extract";
 import { revert } from "../lib/mask";
-import { translatePage } from "../lib/translate-page";
+import { translateBlock, translatePage, withArticles } from "../lib/translate-page";
 
 function page(html: string): Document {
   document.body.innerHTML = html;
   return document;
 }
+
+function fakeTranslator(table: Record<string, string>): {
+  translate: (text: string) => Promise<string>;
+  sent: string[];
+} {
+  const sent: string[] = [];
+  return {
+    sent,
+    translate: async (text) => {
+      sent.push(text);
+      const result = table[text];
+      if (result === undefined) throw new Error(`想定外の入力: ${text}`);
+      return result;
+    },
+  };
+}
+
+function firstBlock(html: string) {
+  const block = extractBlocks(page(html).body)[0];
+  if (!block) throw new Error("ブロックがない");
+  return block;
+}
+
+function html(nodes: ChildNode[] | null): string {
+  const holder = document.createElement("div");
+  for (const node of nodes ?? []) holder.append(node);
+  return holder.innerHTML;
+}
+
+describe("translateBlock", () => {
+  it("codeだけを置き換えて訳し，残す語が訳文に残っていればその訳を使う", async () => {
+    const block = firstBlock("<p>The <code>kubernetes</code> service uses the HTTPS endpoint.</p>");
+    const fake = fakeTranslator({
+      "The ⟦0⟧ service uses the HTTPS endpoint.": "⟦0⟧サービスはHTTPSエンドポイントを使う．",
+    });
+    const nodes = await translateBlock(block, ["HTTPS"], fake.translate, document);
+    expect(fake.sent).toHaveLength(1);
+    expect(html(nodes)).toBe("<code>kubernetes</code>サービスはHTTPSエンドポイントを使う．");
+  });
+
+  it("訳された語だけをプレースホルダにして訳し直す", async () => {
+    const block = firstBlock("<p>Pods use the API server.</p>");
+    const fake = fakeTranslator({
+      "Pods use the API server.": "ポッドはAPIサーバーを使う．",
+      "The ⟦0⟧ use the API server.": "⟦0⟧はAPIサーバーを使う．",
+    });
+    const nodes = await translateBlock(block, ["Pod", "API"], fake.translate, document);
+    expect(html(nodes)).toBe("PodsはAPIサーバーを使う．");
+  });
+
+  it("崩れたら残す語をすべてプレースホルダにして訳す", async () => {
+    const block = firstBlock("<p>Pods use the API server.</p>");
+    const fake = fakeTranslator({
+      "Pods use the API server.": "ポッドはAPIサーバーを使う．",
+      "The ⟦0⟧ use the API server.": "⟦0⟧と⟦0⟧はAPIサーバー．",
+      "The ⟦0⟧ use the ⟦1⟧ server.": "⟦0⟧は⟦1⟧サーバーを使う．",
+    });
+    const nodes = await translateBlock(block, ["Pod", "API"], fake.translate, document);
+    expect(html(nodes)).toBe("PodsはAPIサーバーを使う．");
+  });
+
+  it("どれも崩れたら，プレースホルダの崩れていない訳を使う", async () => {
+    const block = firstBlock("<p>Pods use the API server.</p>");
+    const fake = fakeTranslator({
+      "Pods use the API server.": "ポッドはAPIサーバーを使う．",
+      "The ⟦0⟧ use the API server.": "崩れた訳",
+      "The ⟦0⟧ use the ⟦1⟧ server.": "崩れた訳",
+    });
+    expect(html(await translateBlock(block, ["Pod", "API"], fake.translate, document))).toBe(
+      "ポッドはAPIサーバーを使う．",
+    );
+  });
+
+  it("codeのプレースホルダがどの訳でも崩れたらnullを返す", async () => {
+    const block = firstBlock("<p>Run <code>kubectl</code> now.</p>");
+    const fake = fakeTranslator({ "Run ⟦0⟧ now.": "今すぐ実行する．" });
+    expect(await translateBlock(block, [], fake.translate, document)).toBeNull();
+  });
+
+  it("見出しは先頭に#を付けて訳し，訳文の#を外す", async () => {
+    const block = firstBlock("<h2>About cgroup v2</h2>");
+    const fake = fakeTranslator({ "# About cgroup v2": "# cgroup v2 について" });
+    expect(html(await translateBlock(block, ["v2"], fake.translate, document))).toBe("cgroup v2 について");
+  });
+});
 
 describe("translatePage", () => {
   it("大文字の語とcodeを残し，codeに現れる小文字の語はtev1で判定し，元に戻せる", async () => {
@@ -14,16 +100,16 @@ describe("translatePage", () => {
       "<nav><p>Home Menu</p></nav><main><p>Run <code>kubectl</code> on the Pod and Service with kubectl.</p><pre>ignored</pre></main>",
     );
     const asked: string[] = [];
+    const fake = fakeTranslator({
+      "Run ⟦0⟧ on the Pod and Service with kubectl.": "Podとサービスでkubectlの⟦0⟧を実行する．",
+    });
     const result = await translatePage(doc, {
       dictionary: { Service: "translate" },
       judge: async (hits) => {
         asked.push(...hits.map((hit) => hit.term));
         return { reachable: true, probabilities: { kubectl: 0.95 } };
       },
-      translate: async (text) => {
-        expect(text).toBe("Run ⟦0⟧ on the ⟦2⟧ and Service with ⟦1⟧.");
-        return "⟦2⟧とサービスで⟦1⟧の⟦0⟧を実行する．";
-      },
+      translate: fake.translate,
       progress: () => {},
     });
     expect(asked).toEqual(["kubectl"]);
@@ -35,49 +121,33 @@ describe("translatePage", () => {
     );
   });
 
-  it("見出しは先頭に#を付けて訳し，訳文の#を外す", async () => {
-    const doc = page("<main><h2>About cgroup v2</h2><p>Use <code>cgroup</code> here.</p></main>");
-    const sent: string[] = [];
-    await translatePage(doc, {
-      dictionary: {},
-      judge: async () => ({ reachable: true, probabilities: { cgroup: 0.9 } }),
-      translate: async (text) => {
-        sent.push(text);
-        return text.startsWith("# ") ? "# ⟦0⟧について" : "ここで⟦0⟧を使う．";
-      },
-      progress: () => {},
-      concurrency: 1,
-    });
-    expect(sent[0]).toBe("# About ⟦0⟧");
-    expect(doc.querySelector("h2")?.textContent).toBe("cgroup v2について");
-  });
-
   it("見出しでは，本文で大文字だった語と略語だけを残す", async () => {
     const doc = page("<main><h2>Resource Sharing for Pods and HTTP</h2><p>Each Pod runs.</p></main>");
-    const sent: string[] = [];
+    const fake = fakeTranslator({
+      "# Resource Sharing for Pods and HTTP": "# ポッドとHTTPのためのリソース共有",
+      "# Resource Sharing for ⟦0⟧ and HTTP": "# ⟦0⟧とHTTPのためのリソース共有",
+      "Each Pod runs.": "各Podが動く．",
+    });
     await translatePage(doc, {
       dictionary: {},
       judge: async () => ({ reachable: true, probabilities: {} }),
-      translate: async (text) => {
-        sent.push(text);
-        return text;
-      },
+      translate: fake.translate,
       progress: () => {},
       concurrency: 1,
     });
-    expect(sent).toEqual(["# Resource Sharing for ⟦1⟧ and ⟦0⟧", "Each ⟦0⟧ runs."]);
+    expect(doc.querySelector("h2")?.textContent).toBe("PodsとHTTPのためのリソース共有");
   });
 
-  it("プレースホルダが崩れたブロックは原文のまま残す", async () => {
-    const doc = page("<main><p>Create a Pod now.</p></main>");
+  it("codeのプレースホルダが崩れたブロックは原文のまま残す", async () => {
+    const doc = page("<main><p>Run <code>kubectl</code> now.</p></main>");
     const result = await translatePage(doc, {
       dictionary: {},
       judge: async () => ({ reachable: true, probabilities: {} }),
-      translate: async () => "ポッドを今作る．",
+      translate: async () => "今すぐ実行する．",
       progress: () => {},
     });
     expect(result).toMatchObject({ translated: 0, failed: 1 });
-    expect(doc.querySelector("main p")?.textContent).toBe("Create a Pod now.");
+    expect(doc.querySelector("main p")?.textContent).toBe("Run kubectl now.");
   });
 
   it("Ollamaに届かないことを返す", async () => {
@@ -89,5 +159,13 @@ describe("translatePage", () => {
       progress: () => {},
     });
     expect(result).toMatchObject({ translated: 1, reachable: false });
+  });
+});
+
+describe("withArticles", () => {
+  it("文頭のプレースホルダの後に小文字の語が続くときだけ，前にTheを付ける", () => {
+    expect(withArticles("⟦0⟧ that wish to connect. ⟦1⟧ runs. A ⟦2⟧ is here. ⟦3⟧ Server")).toBe(
+      "The ⟦0⟧ that wish to connect. The ⟦1⟧ runs. A ⟦2⟧ is here. ⟦3⟧ Server",
+    );
   });
 });
