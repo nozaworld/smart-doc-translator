@@ -41,10 +41,11 @@ pnpm dev
 
 `pnpm dev`はWXTの開発サーバを起動し，拡張機能を読み込んだChromeを開く．検査は`mise run lint`，ビルドは`pnpm build`で行い，ビルドの結果は`.output/`に出る．
 
-開発の規約は[AGENTS.md](AGENTS.md)，検査のスクリプトは[scripts/README.md](scripts/README.md)にある．技術検証の手順は[spike/README.md](spike/README.md)にある．
+開発の規約は[AGENTS.md](AGENTS.md)，検査のスクリプトは[scripts/README.md](scripts/README.md)にある．技術検証（issue #1）のコードは#6で削除した．結果は[docs/design/pipeline.md](docs/design/pipeline.md)にある．
 
 ## 設計の理由
 
 - [docs/design/stack.md](docs/design/stack.md): 拡張機能の技術スタックと依存の更新
 - [docs/design/process.md](docs/design/process.md): 開発の規約と，AIエージェントの操作の範囲
 - [docs/design/pipeline.md](docs/design/pipeline.md): 用語の判定と翻訳の構成（技術検証の結果にもとづく）
+- [docs/design/extension.md](docs/design/extension.md): 拡張機能の操作と，backgroundとコンテンツスクリプトの役割
