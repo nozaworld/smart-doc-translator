@@ -87,6 +87,7 @@ async function main(): Promise<void> {
   });
 
   render(await dictionaryItem.getValue());
+  dictionaryItem.watch((dictionary) => render(dictionary));
   element<HTMLFormElement>("add").addEventListener("submit", async (event) => {
     event.preventDefault();
     const term = element<HTMLInputElement>("term").value.trim();
