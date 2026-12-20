@@ -1,9 +1,10 @@
 import { browser } from "wxt/browser";
+import { cachedJudge } from "@/lib/cached-judge";
 import type { TermHit } from "@/lib/extract";
 import type { Tev1Result } from "@/lib/judge";
 import { type Applied, revert } from "@/lib/mask";
 import type { JudgeMessage } from "@/lib/messages";
-import { dictionaryItem } from "@/lib/settings";
+import { dictionaryItem, modelItem, tev1CacheItem } from "@/lib/settings";
 import { type StatusBox, statusBox } from "@/lib/status";
 import { translatePage } from "@/lib/translate-page";
 
@@ -18,13 +19,29 @@ function pageState(): PageState {
   return holder[STATE_KEY];
 }
 
-async function judge(hits: TermHit[]): Promise<Tev1Result> {
+async function askBackground(hits: TermHit[]): Promise<Tev1Result> {
   try {
     const message: JudgeMessage = { type: "judge", hits };
     return (await browser.runtime.sendMessage(message)) as Tev1Result;
   } catch {
     return { reachable: false, probabilities: {} };
   }
+}
+
+async function judge(hits: TermHit[]): Promise<Tev1Result> {
+  const model = await modelItem.getValue();
+  return cachedJudge(
+    hits,
+    {
+      load: async () => (await tev1CacheItem.getValue())[model] ?? {},
+      save: async (cache) => {
+        const all = await tev1CacheItem.getValue();
+        all[model] = cache;
+        await tev1CacheItem.setValue(all);
+      },
+    },
+    askBackground,
+  );
 }
 
 async function createTranslator(status: StatusBox): Promise<TranslatorInstance | null> {
