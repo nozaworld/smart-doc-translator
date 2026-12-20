@@ -211,3 +211,43 @@ describe("translateBlock（文ごと）", () => {
     );
   });
 });
+
+describe("translateBlock（番号と崩れたプレースホルダ）", () => {
+  it("隣り合う語をまとめても，次の文の番号が重ならない", async () => {
+    const block = firstBlock("<p>Unlike Local Activities, it runs. The Worker stops.</p>");
+    const fake = fakeTranslator({
+      "Unlike Local Activities, it runs.": "ローカル アクティビティとは異なり，動く．",
+      "Unlike ⟦1⟧, it runs.": "⟦1⟧とは異なり，動く．",
+      "The Worker stops.": "ワーカーが止まる．",
+      "The ⟦2⟧ stops.": "⟦2⟧が止まる．",
+    });
+    expect(html(await translateBlock(block, ["Local", "Activities", "Worker"], fake.translate, document))).toBe(
+      "Local Activitiesとは異なり，動く．Workerが止まる．",
+    );
+  });
+
+  it("番号の抜けた⟦ ⟧が足された訳は崩れたとみなす", async () => {
+    const block = firstBlock("<p>The Activity must Heartbeat now.</p>");
+    const fake = fakeTranslator({
+      "The Activity must Heartbeat now.": "アクティビティは今ハートビートする．",
+      "The ⟦1⟧ must ⟦0⟧ now.": "⟦1⟧は今⟦0⟧ ⟦ ⟧にする．",
+    });
+    expect(html(await translateBlock(block, ["Activity", "Heartbeat"], fake.translate, document))).toBe(
+      "アクティビティは今ハートビートする．",
+    );
+  });
+});
+
+describe("translateBlock（崩れた語を外す）", () => {
+  it("すべて置き換えて崩れた語だけを外して訳し直し，訳された語が少ない訳を選ぶ", async () => {
+    const block = firstBlock("<p>The Activity must Heartbeat in a Workflow.</p>");
+    const fake = fakeTranslator({
+      "The Activity must Heartbeat in a Workflow.": "ワークフロー内のアクティビティはハートビートする．",
+      "The ⟦1⟧ must ⟦0⟧ in a ⟦2⟧.": "⟦2⟧内の⟦1⟧は⟦0⟧で⟦0⟧する．",
+      "The ⟦0⟧ must Heartbeat in a ⟦1⟧.": "⟦1⟧内の⟦0⟧はハートビートする．",
+    });
+    expect(html(await translateBlock(block, ["Activity", "Heartbeat", "Workflow"], fake.translate, document))).toBe(
+      "Workflow内のActivityはハートビートする．",
+    );
+  });
+});

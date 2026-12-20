@@ -77,7 +77,19 @@ function expectsJapanese(sentence: string): boolean {
   return (sentence.replace(/⟦\d+⟧/g, " ").match(/\b[a-z]{2,}\b/g) ?? []).length >= 3;
 }
 
-type SentenceAttempt = { text: string; terms: MaskToken[]; good: boolean; missing: string[] };
+type SentenceAttempt = {
+  text: string;
+  terms: MaskToken[];
+  used: number;
+  good: boolean;
+  missing: string[];
+  lost: number;
+  broken: string[];
+};
+
+function bracketCount(text: string): number {
+  return (text.match(/[⟦⟧]/g) ?? []).length;
+}
 
 async function translateSentence(
   sentence: string,
@@ -85,7 +97,7 @@ async function translateSentence(
   start: number,
   heading: boolean,
   translate: (text: string) => Promise<string>,
-): Promise<{ text: string; terms: MaskToken[]; good: boolean }> {
+): Promise<{ text: string; terms: MaskToken[]; used: number; good: boolean }> {
   const present = [...new Set(maskTerms(sentence, keep).tokens.map((token) => token.surface))];
   const codes = [...sentence.matchAll(/⟦\d+⟧/g)].map((match) => ({ token: match[0], surface: "" }));
   async function attempt(masks: string[]): Promise<SentenceAttempt> {
@@ -94,11 +106,17 @@ async function translateSentence(
     const text = heading
       ? (await translate(`# ${merged.text}`)).replace(/^\s*#+\s*/, "")
       : await translate(withArticles(merged.text));
-    const good = isIntact(text, [...codes, ...merged.terms]) && !(expectsJapanese(sentence) && !JAPANESE.test(text));
+    const tokens = [...codes, ...merged.terms];
+    const good =
+      isIntact(text, tokens) &&
+      bracketCount(text) === tokens.length * 2 &&
+      !(expectsJapanese(sentence) && !JAPANESE.test(text));
     const missing = present.filter(
       (surface) => !masks.includes(surface) && countWord(text, surface) < countWord(sentence, surface),
     );
-    return { text, terms: merged.terms, good, missing };
+    const lost = missing.reduce((sum, surface) => sum + countWord(sentence, surface) - countWord(text, surface), 0);
+    const broken = merged.terms.filter(({ token }) => text.split(token).length !== 2).map(({ surface }) => surface);
+    return { text, terms: merged.terms, used: masked.tokens.length, good, missing, lost, broken };
   }
   const tried: SentenceAttempt[] = [await attempt([])];
   const plain = tried[0];
@@ -112,8 +130,11 @@ async function translateSentence(
     const full = await attempt(present);
     if (full.good) return full;
     tried.push(full);
+    const rest = present.filter((surface) => !full.broken.some((broken) => broken.includes(surface)));
+    if (full.broken.length > 0 && rest.length > 0 && rest.length < present.length) tried.push(await attempt(rest));
   }
-  return tried.find((item) => item.good) ?? { text: sentence, terms: [], good: false };
+  const usable = tried.filter((item) => item.good).sort((a, b) => a.lost - b.lost);
+  return usable[0] ?? { text: sentence, terms: [], used: 0, good: false };
 }
 
 function joinSentences(parts: string[]): string {
@@ -142,7 +163,7 @@ export async function translateBlock(
     translatedAny ||= result.good;
     parts.push(result.text);
     terms.push(...result.terms);
-    start += result.terms.length;
+    start += result.used;
   }
   if (!translatedAny) return null;
   return restoreNodes(joinSentences(parts), { text: base.text, codes: base.codes, terms }, doc);
