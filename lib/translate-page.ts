@@ -1,12 +1,5 @@
-import {
-  ACRONYM_PATTERN,
-  type Block,
-  codeWords,
-  extractBlocks,
-  findRuleTerms,
-  scanTerms,
-  type TermHit,
-} from "./extract";
+import { type Block, codeWords, contentRoot, extractBlocks, findRuleTerms, scanTerms, type TermHit } from "./extract";
+import { glossaryPattern, glossarySurfaces } from "./glossary";
 import { type Dictionary, keepTerms, type Tev1Result, undecided } from "./judge";
 import { type Applied, applyNodes, maskBlock, restoreNodes } from "./mask";
 import { maskTerms } from "./placeholder";
@@ -25,25 +18,24 @@ export type PageDeps = {
   judge: (hits: TermHit[]) => Promise<Tev1Result>;
   translate: (text: string) => Promise<string>;
   progress: Progress;
+  glossary?: string[];
   concurrency?: number;
 };
 
 type Collected = {
   capitalized: Set<string>;
+  glossary: Set<string>;
   candidates: TermHit[];
   rules: Map<Block, string[]>;
 };
-
-export function contentRoot(doc: Document): ParentNode {
-  return doc.querySelector("main, article, [role='main']") ?? doc.body;
-}
 
 function isHeading(block: Block): boolean {
   return /^H[1-6]$/.test(block.element.tagName);
 }
 
-function collect(blocks: Block[], extra: ReadonlySet<string>): Collected {
+function collect(blocks: Block[], extra: ReadonlySet<string>, pattern: RegExp | null): Collected {
   const capitalized = new Set<string>();
+  const glossary = new Set<string>();
   const candidates = new Map<string, TermHit>();
   const rules = new Map<Block, string[]>();
   for (const block of blocks) {
@@ -51,9 +43,11 @@ function collect(blocks: Block[], extra: ReadonlySet<string>): Collected {
     rules.set(block, findRuleTerms(text));
     const scanned = scanTerms(text, extra, isHeading(block));
     for (const word of scanned.capitalized) capitalized.add(word);
+    for (const surface of glossarySurfaces(text, pattern)) glossary.add(surface);
     for (const hit of scanned.candidates) if (!candidates.has(hit.term)) candidates.set(hit.term, hit);
   }
-  return { capitalized, candidates: [...candidates.values()].filter((hit) => !capitalized.has(hit.term)), rules };
+  const decided = new Set([...capitalized, ...glossary]);
+  return { capitalized, glossary, candidates: [...candidates.values()].filter((hit) => !decided.has(hit.term)), rules };
 }
 
 export function withArticles(text: string): string {
@@ -92,12 +86,13 @@ export async function translateBlock(
 export async function translatePage(doc: Document, deps: PageDeps): Promise<PageResult> {
   const blocks = extractBlocks(contentRoot(doc), { path: doc.location?.pathname ?? "", title: doc.title });
   const extra = new Set([...codeWords(blocks), ...Object.keys(deps.dictionary)]);
-  const { capitalized, candidates, rules } = collect(blocks, extra);
+  const { capitalized, glossary, candidates, rules } = collect(blocks, extra, glossaryPattern(deps.glossary ?? []));
   const toAsk = undecided(candidates, deps.dictionary);
   const tev1 = toAsk.length > 0 ? await deps.judge(toAsk) : { reachable: true, probabilities: {} };
-  const capitalHits = [...capitalized].map((term) => ({ term, sentence: "" }));
+  const ruled = [...new Set([...capitalized, ...glossary])];
+  const capitalHits = ruled.map((term) => ({ term, sentence: "" }));
   const probabilities: Record<string, number | null> = { ...tev1.probabilities };
-  for (const term of capitalized) probabilities[term] = 1;
+  for (const term of ruled) probabilities[term] = 1;
   const keep = keepTerms([...capitalHits, ...candidates], deps.dictionary, probabilities);
 
   const applied: Applied[] = [];

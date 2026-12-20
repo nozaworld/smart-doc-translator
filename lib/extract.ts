@@ -17,21 +17,21 @@ const SKIP_SELECTOR = "pre, code, kbd, samp, script, style, noscript, textarea, 
 
 const CODE_TAGS = new Set(["CODE", "KBD", "SAMP", "VAR"]);
 
-const HEADWORD_SELECTOR =
+export const HEADWORD_SELECTOR =
   "dfn, [class*='term-name'], [class*='glossary-term'], [class*='headword'], [itemtype*='DefinedTerm'] [itemprop='name']";
 
-const MAX_HEADWORD_WORDS = 6;
+export const MAX_HEADWORD_WORDS = 6;
 
 export type PageContext = {
   path: string;
   title: string;
 };
 
-function wordCount(text: string): number {
+export function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-function isHeadword(element: Element): boolean {
+export function isHeadword(element: Element): boolean {
   return element.matches(HEADWORD_SELECTOR) && wordCount(element.textContent ?? "") <= MAX_HEADWORD_WORDS;
 }
 
@@ -43,7 +43,7 @@ function isGlossaryEntryHeading(element: Element, context: PageContext): boolean
   return element.tagName === "H1" && /\/glossary\/[^/]+\/?$/i.test(context.path);
 }
 
-function isLinkOnlyItem(ownNodes: ChildNode[]): boolean {
+export function isLinkOnlyItem(ownNodes: ChildNode[]): boolean {
   const meaningful = ownNodes.filter(
     (node) => node.nodeType !== Node.TEXT_NODE || (node.textContent ?? "").trim() !== "",
   );
@@ -171,4 +171,8 @@ export function codeWords(blocks: Block[]): Set<string> {
     }
   }
   return words;
+}
+
+export function contentRoot(doc: Document): ParentNode {
+  return doc.querySelector("main, article, [role='main']") ?? doc.body;
 }
