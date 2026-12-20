@@ -1,0 +1,31 @@
+pre-commit:
+  parallel: true
+  commands:
+    yamllint:
+      glob: "*.{yml,yaml}"
+      run: mise exec -- yamllint --strict {staged_files}
+    actionlint:
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: mise exec -- actionlint {staged_files}
+    shellcheck:
+      glob: "*.sh"
+      run: mise exec -- shellcheck {staged_files}
+    biome:
+      glob: "*.{ts,tsx,js,mjs,cjs,json,jsonc,css,html}"
+      run: mise exec -- pnpm exec biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    gitleaks:
+      run: mise exec -- gitleaks git --pre-commit --staged --no-banner --redact
+    public-data:
+      run: bash scripts/check-public-data.sh
+
+commit-msg:
+  commands:
+    conventional-commits:
+      run: bash scripts/check-commit-msg.sh {1}
+
+pre-push:
+  commands:
+    branch-name:
+      run: bash scripts/check-branch-name.sh "$(git rev-parse --abbrev-ref HEAD)"
+    lint:
+      run: mise run lint

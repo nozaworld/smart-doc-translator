@@ -1,0 +1,14 @@
+.DS_Store
+
+.env
+.env.*
+
+node_modules/
+.output/
+.wxt/
+.wxt-runner/
+coverage/
+
+.claude/settings.local.json
+
+*.log

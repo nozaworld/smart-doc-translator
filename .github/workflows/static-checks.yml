@@ -1,0 +1,45 @@
+name: static-checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: static-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - name: 依存を入れる
+        run: pnpm install --frozen-lockfile
+      - name: YAML
+        run: mise run lint:yaml
+      - name: GitHub Actions
+        run: mise run lint:actions
+      - name: シェルスクリプト
+        run: mise run lint:shell
+      - name: Biome
+        run: mise run lint:biome
+      - name: 型
+        run: mise run lint:types
+      - name: テスト
+        run: mise run test
+      - name: ビルド
+        run: pnpm build
+      - name: secret（gitの履歴全体）
+        run: gitleaks git --no-banner --redact .
+      - name: 公開できないデータ
+        run: mise run lint:public-data

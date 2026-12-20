@@ -1,0 +1,45 @@
+name: pr-checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: baseをcheckout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - name: PRをcheckout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          path: head
+          persist-credentials: false
+      - name: 検査に使うスクリプトを選ぶ
+        run: |
+          if [ -f base/scripts/check-commit-msg.sh ] && [ -f base/scripts/check-branch-name.sh ]; then
+            echo "CHECKER_DIR=base/scripts" >> "$GITHUB_ENV"
+          else
+            echo "::warning::baseに検査スクリプトがないため，PR側のスクリプトで検査する"
+            echo "CHECKER_DIR=head/scripts" >> "$GITHUB_ENV"
+          fi
+      - name: PRのタイトル
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: bash "$CHECKER_DIR/check-commit-msg.sh" --subject "$PR_TITLE"
+      - name: ブランチ名
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: bash "$CHECKER_DIR/check-branch-name.sh" "$HEAD_REF"
