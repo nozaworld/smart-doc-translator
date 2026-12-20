@@ -26,6 +26,9 @@ tev1はOllamaで動くローカルLLMで，英語の原文の一文と候補の�
 
 - デスクトップのChrome（Translator APIはChrome 138以降，Gemini Nanoの日本語の入出力はChrome 149以降）
 - Ollamaと，tev1のモデル（`ollama pull tev1`）
+- Ollamaの環境変数`OLLAMA_ORIGINS`に`chrome-extension://*`を入れておく．入れていないと，Ollamaは拡張機能からのリクエストを403で拒否する．
+  - コマンドで起動する場合: `OLLAMA_ORIGINS="chrome-extension://*" ollama serve`
+  - macOSのアプリで起動する場合: `launchctl setenv OLLAMA_ORIGINS "chrome-extension://*"`を実行してから，Ollamaを終了して開き直す．メニューバーからの終了が拒まれたときは，`pgrep -l -i ollama`で出るプロセスを`kill`で終了させる．`launchctl`の設定はMacを再起動すると消えるので，再起動のたびに入れ直す．
 
 ## 開発の手順
 
