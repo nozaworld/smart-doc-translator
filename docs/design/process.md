@@ -41,3 +41,7 @@ AIエージェントが行うのは，pnpmのlint・typecheck・test・buildと`
 ### トレードオフ
 
 `curl`でOllamaのAPI（`localhost:11434`）を直接呼ぶ操作は，コマンド名の権限では止められない．AIがそのように呼び出していると分かったら，PreToolUseのフックを足すかを決め直す．
+
+## 経緯
+
+- 2026-12-20: issue #1の技術検証では，作者の指示を受けて，AIエージェントが検証ページを`http://127.0.0.1`で配信し，Claude in Chromeで結果を読み取った（`chrome-extension://`のページはClaude in Chromeで開けないため）．検証ページのボタンは作者が押した．決定そのものは変えていない．

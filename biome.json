@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.md", "!.claude"]
+    "includes": ["**", "!**/*.md", "!.claude", "!spike/results"]
   },
   "formatter": {
     "indentStyle": "space",
