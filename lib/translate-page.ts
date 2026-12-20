@@ -200,10 +200,11 @@ export async function translatePage(doc: Document, deps: PageDeps): Promise<Page
       const block = blocks[next];
       next += 1;
       if (!block) return;
-      const base = maskBlock(block.segments, []).text;
-      if (/[A-Za-z]{2,}/.test(base.replace(/⟦\d+⟧/g, ""))) {
+      const blockKeep = [...keep, ...(rules.get(block) ?? [])];
+      const rest = maskTerms(maskBlock(block.segments, []).text, blockKeep).text;
+      if (/[A-Za-z]{2,}/.test(rest.replace(/⟦\d+⟧/g, ""))) {
         try {
-          const nodes = await translateBlock(block, [...keep, ...(rules.get(block) ?? [])], deps.translate, doc);
+          const nodes = await translateBlock(block, blockKeep, deps.translate, doc);
           if (nodes) applied.push(applyNodes(block, nodes));
           else failed += 1;
         } catch {

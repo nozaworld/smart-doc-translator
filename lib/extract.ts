@@ -61,6 +61,13 @@ export function isLinkOnlyItem(ownNodes: ChildNode[]): boolean {
 }
 
 const URL_PATTERN = /https?:\/\/[^\s)\]>"']+/g;
+const PATH_PATTERN = /(?<![\w./~-])[~.]?\/?[\w.-]+(?:\/[\w.-]+)+\/?(?![\w/])/g;
+const FILE_PATTERN =
+  /(?<![\w./-])[\w-]+(?:\.[\w-]+)*\.(?:ts|tsx|js|jsx|mjs|cjs|json|ya?ml|toml|md|py|go|rs|java|kt|rb|php|sh|txt|html|css|proto|lock|env|ini|conf|xml|csv|sql)(?![\w.])/g;
+
+function isPath(text: string): boolean {
+  return (text.match(/\//g) ?? []).length >= 2 || /\.[A-Za-z0-9]{1,5}$/.test(text);
+}
 
 const IDENTIFIER_PATTERN =
   /(?<![\w.])(?:v\d+(?:\.\d+)*|[a-z]+[A-Z][A-Za-z0-9]*|[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+|[A-Za-z]+_[A-Za-z0-9_]+|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+(?:\(\))?|[A-Za-z_$][\w$]*\(\))(?![\w])/g;
@@ -126,6 +133,11 @@ export function findRuleTerms(text: string): string[] {
   const terms = new Set<string>();
   for (const match of text.matchAll(URL_PATTERN)) terms.add(match[0].replace(/[.,;:]+$/, ""));
   const withoutUrls = text.replace(URL_PATTERN, " ");
+  for (const match of withoutUrls.matchAll(PATH_PATTERN)) {
+    const path = match[0].replace(/[.,;:]+$/, "");
+    if (isPath(path)) terms.add(path);
+  }
+  for (const match of withoutUrls.matchAll(FILE_PATTERN)) terms.add(match[0]);
   for (const match of withoutUrls.matchAll(IDENTIFIER_PATTERN)) terms.add(match[0]);
   return [...terms];
 }

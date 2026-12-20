@@ -271,3 +271,22 @@ describe("translateBlock（余分な⟦ ⟧のとき1語ずつ外す）", () => 
     );
   });
 });
+
+describe("translatePage（残す語だけのブロック）", () => {
+  it("パスだけのリンクの段落は訳さず，リンクもそのまま残す", async () => {
+    document.body.innerHTML =
+      '<main><p><a href="#x">typescript-sandbox/src/workflows/cancellation/workflows.ts</a></p></main>';
+    const fake = fakeTranslator({});
+    const result = await translatePage(document, {
+      dictionary: {},
+      judge: async () => ({ reachable: true, probabilities: {} }),
+      translate: fake.translate,
+      progress: () => {},
+    });
+    expect(result.failed).toBe(0);
+    expect(result.translated).toBe(0);
+    expect(document.querySelector("p")?.innerHTML).toBe(
+      '<a href="#x">typescript-sandbox/src/workflows/cancellation/workflows.ts</a>',
+    );
+  });
+});

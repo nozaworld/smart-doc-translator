@@ -128,3 +128,16 @@ describe("scanTerms（機能語とコロン）", () => {
     expect(scanned.capitalized).toEqual(["Update", "Signal", "Pod"]);
   });
 });
+
+describe("findRuleTerms（ファイルのパス）", () => {
+  it("スラッシュが2つ以上か，拡張子で終わるパスと，拡張子のあるファイル名を残す", () => {
+    expect(findRuleTerms("typescript-sandbox/src/workflows/cancellation/workflows.ts")).toContain(
+      "typescript-sandbox/src/workflows/cancellation/workflows.ts",
+    );
+    expect(findRuleTerms("Edit src/index.ts and docs/design/pipeline.md.")).toEqual(
+      expect.arrayContaining(["src/index.ts", "docs/design/pipeline.md"]),
+    );
+    expect(findRuleTerms("Open my-config.yaml first.")).toContain("my-config.yaml");
+    expect(findRuleTerms("Use read/write access and/or caching.")).toEqual([]);
+  });
+});
