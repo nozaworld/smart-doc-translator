@@ -44,3 +44,4 @@ pnpm dev
 
 - [docs/design/stack.md](docs/design/stack.md): 拡張機能の技術スタックと依存の更新
 - [docs/design/process.md](docs/design/process.md): 開発の規約と，AIエージェントの操作の範囲
+- [docs/design/pipeline.md](docs/design/pipeline.md): 用語の判定と翻訳の構成（技術検証の結果にもとづく）
