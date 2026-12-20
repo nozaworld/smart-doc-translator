@@ -1,0 +1,8 @@
+{
+  "extName": { "message": "Smart Doc Translator" },
+  "extDescription": {
+    "message": "Translates English documentation into Japanese while keeping technical terms in English."
+  },
+  "actionTitle": { "message": "Translate this page (click again to restore the original)" },
+  "keepMenuTitle": { "message": "Keep \"%s\" in English" }
+}

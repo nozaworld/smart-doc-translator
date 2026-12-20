@@ -18,6 +18,8 @@
 entrypoints/      WXTのエントリーポイント（background・content scriptなど）
 tests/            Vitestのテスト
 lib/              ページの本文の取り出し，プレースホルダ，tev1の判定など，entrypointsから使う処理
+assets/           アイコンの正本（SVG）
+public/           ビルドの出力にそのまま入るファイル（アイコンのPNG，_localesの日本語と英語の文言）
 scripts/          検査とGitHubの設定のシェルスクリプト
 docs/design/      テーマごとの設計の理由（docs/design/README.md）
 wxt.config.ts     WXTの設定（manifestの内容）
