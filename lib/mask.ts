@@ -17,6 +17,28 @@ export type Applied = {
 
 const PLACEHOLDER_PATTERN = /⟦(\d+)⟧/g;
 
+export function mergeAdjacent(text: string, tokens: MaskToken[]): { text: string; terms: MaskToken[] } {
+  const surfaces = new Map(tokens.map(({ token, surface }) => [token, surface]));
+  let merged = text;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    merged = merged.replace(/(⟦\d+⟧) (⟦\d+⟧)/g, (pair, first: string, second: string) => {
+      const left = surfaces.get(first);
+      const right = surfaces.get(second);
+      if (left === undefined || right === undefined || changed) return pair;
+      surfaces.set(first, `${left} ${right}`);
+      surfaces.delete(second);
+      changed = true;
+      return first;
+    });
+  }
+  const terms = tokens
+    .filter(({ token }) => surfaces.has(token))
+    .map(({ token }) => ({ token, surface: surfaces.get(token) ?? "" }));
+  return { text: merged, terms };
+}
+
 export function maskBlock(segments: Segment[], keepTerms: string[]): MaskedBlock {
   const codes: CodeToken[] = [];
   let text = "";
@@ -31,7 +53,7 @@ export function maskBlock(segments: Segment[], keepTerms: string[]): MaskedBlock
   }
   const normalized = text.replace(/\s+/g, " ").trim();
   const masked = maskTerms(normalized, keepTerms, codes.length);
-  return { text: masked.text, codes, terms: masked.tokens };
+  return { codes, ...mergeAdjacent(masked.text, masked.tokens) };
 }
 
 export function restoreNodes(translated: string, masked: MaskedBlock, doc: Document): ChildNode[] | null {
@@ -40,15 +62,19 @@ export function restoreNodes(translated: string, masked: MaskedBlock, doc: Docum
   for (const code of masked.codes) byToken.set(code.token, () => code.element.cloneNode(true) as ChildNode);
   for (const term of masked.terms) byToken.set(term.token, () => doc.createTextNode(term.surface));
   const nodes: ChildNode[] = [];
+  const spaced = translated
+    .replace(/([A-Za-z0-9])(⟦\d+⟧)/g, "$1 $2")
+    .replace(/(⟦\d+⟧)([A-Za-z0-9])/g, "$1 $2")
+    .replace(/(⟦\d+⟧)(?=⟦\d+⟧)/g, "$1 ");
   let last = 0;
-  for (const match of translated.matchAll(PLACEHOLDER_PATTERN)) {
+  for (const match of spaced.matchAll(PLACEHOLDER_PATTERN)) {
     const index = match.index ?? 0;
-    if (index > last) nodes.push(doc.createTextNode(translated.slice(last, index)));
+    if (index > last) nodes.push(doc.createTextNode(spaced.slice(last, index)));
     const make = byToken.get(match[0]);
     nodes.push(make ? make() : doc.createTextNode(match[0]));
     last = index + match[0].length;
   }
-  if (last < translated.length) nodes.push(doc.createTextNode(translated.slice(last)));
+  if (last < spaced.length) nodes.push(doc.createTextNode(spaced.slice(last)));
   return nodes;
 }
 

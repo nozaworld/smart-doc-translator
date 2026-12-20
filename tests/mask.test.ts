@@ -48,3 +48,20 @@ describe("applyNodes・revert", () => {
     expect(container.innerHTML).toBe(before);
   });
 });
+
+describe("maskBlock（隣り合う語）", () => {
+  it("空白1つで隣り合う残す語を1つのプレースホルダにまとめる", () => {
+    const { block } = firstBlock("<p>Identify the version on Linux Nodes with cgroup v2.</p>");
+    const masked = maskBlock(block.segments, ["Linux", "Nodes", "cgroup", "v2"]);
+    expect(masked.text).toBe("Identify the version on ⟦1⟧ with ⟦0⟧.");
+    expect(masked.terms).toEqual([
+      { token: "⟦0⟧", surface: "cgroup v2" },
+      { token: "⟦1⟧", surface: "Linux Nodes" },
+    ]);
+  });
+
+  it("codeと隣り合う語はまとめない", () => {
+    const { block } = firstBlock("<p>Run <code>kubectl</code> Pod now.</p>");
+    expect(maskBlock(block.segments, ["Pod"]).text).toBe("Run ⟦0⟧ ⟦1⟧ now.");
+  });
+});

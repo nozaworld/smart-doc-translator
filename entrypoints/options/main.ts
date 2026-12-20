@@ -1,5 +1,6 @@
+import type { SiteGlossary } from "@/lib/glossary";
 import type { Decision, Dictionary } from "@/lib/judge";
-import { dictionaryItem, MODELS, type Model, modelItem } from "@/lib/settings";
+import { dictionaryItem, MODELS, type Model, modelItem, siteGlossaryItem } from "@/lib/settings";
 
 const LABELS: Record<Decision, string> = { keep: "英語のまま残す", translate: "訳す" };
 
@@ -41,7 +42,42 @@ function render(dictionary: Dictionary): void {
   }
 }
 
+function renderGlossaries(glossaries: Record<string, SiteGlossary>): void {
+  const body = element<HTMLTableSectionElement>("glossaries");
+  body.replaceChildren();
+  for (const host of Object.keys(glossaries).sort()) {
+    const glossary = glossaries[host];
+    if (!glossary) continue;
+    const row = document.createElement("tr");
+    const hostCell = document.createElement("td");
+    hostCell.textContent = host;
+    const countCell = document.createElement("td");
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = `${glossary.terms.length}語`;
+    details.append(summary, document.createTextNode(glossary.terms.join("，")));
+    countCell.append(details);
+    const urlCell = document.createElement("td");
+    urlCell.textContent = glossary.url ?? "見つからなかった";
+    const actionCell = document.createElement("td");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "削除する";
+    remove.addEventListener("click", async () => {
+      const current = await siteGlossaryItem.getValue();
+      delete current[host];
+      await siteGlossaryItem.setValue(current);
+      renderGlossaries(current);
+      status(`${host}のグロッサリーを削除した．`);
+    });
+    actionCell.append(remove);
+    row.append(hostCell, countCell, urlCell, actionCell);
+    body.append(row);
+  }
+}
+
 async function main(): Promise<void> {
+  renderGlossaries(await siteGlossaryItem.getValue());
   const select = element<HTMLSelectElement>("model");
   for (const model of MODELS) select.add(new Option(model, model));
   select.value = await modelItem.getValue();
@@ -51,6 +87,7 @@ async function main(): Promise<void> {
   });
 
   render(await dictionaryItem.getValue());
+  dictionaryItem.watch((dictionary) => render(dictionary));
   element<HTMLFormElement>("add").addEventListener("submit", async (event) => {
     event.preventDefault();
     const term = element<HTMLInputElement>("term").value.trim();
