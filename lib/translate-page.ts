@@ -87,6 +87,8 @@ type SentenceAttempt = {
   broken: string[];
 };
 
+const MAX_SINGLE_DROPS = 6;
+
 function bracketCount(text: string): number {
   return (text.match(/[⟦⟧]/g) ?? []).length;
 }
@@ -131,7 +133,15 @@ async function translateSentence(
     if (full.good) return full;
     tried.push(full);
     const rest = present.filter((surface) => !full.broken.some((broken) => broken.includes(surface)));
-    if (full.broken.length > 0 && rest.length > 0 && rest.length < present.length) tried.push(await attempt(rest));
+    if (full.broken.length > 0 && rest.length > 0 && rest.length < present.length) {
+      tried.push(await attempt(rest));
+    } else if (full.broken.length === 0 && present.length > 1 && present.length <= MAX_SINGLE_DROPS) {
+      for (const dropped of present) {
+        const single = await attempt(present.filter((surface) => surface !== dropped));
+        tried.push(single);
+        if (single.good && single.lost <= countWord(sentence, dropped)) break;
+      }
+    }
   }
   const usable = tried.filter((item) => item.good).sort((a, b) => a.lost - b.lost);
   return usable[0] ?? { text: sentence, terms: [], used: 0, good: false };

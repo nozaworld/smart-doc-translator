@@ -197,6 +197,8 @@ describe("translateBlock（文ごと）", () => {
       "The handler cannot return a value.": "ハンドラは値を返せない．",
       [english]: english,
       "See ⟦1⟧ handlers and ⟦0⟧ docs for guidelines.": "See ⟦1⟧ handlers and ⟦0⟧ docs for guidelines.",
+      "See ⟦0⟧ handlers and Workflow docs for guidelines.": "See ⟦0⟧ handlers and Workflow docs for guidelines.",
+      "See Async handlers and ⟦0⟧ docs for guidelines.": "See Async handlers and ⟦0⟧ docs for guidelines.",
     });
     expect(html(await translateBlock(block, ["Async", "Workflow"], fake.translate, document))).toBe(
       `ハンドラは値を返せない．${english}`,
@@ -231,6 +233,8 @@ describe("translateBlock（番号と崩れたプレースホルダ）", () => {
     const fake = fakeTranslator({
       "The Activity must Heartbeat now.": "アクティビティは今ハートビートする．",
       "The ⟦1⟧ must ⟦0⟧ now.": "⟦1⟧は今⟦0⟧ ⟦ ⟧にする．",
+      "The ⟦0⟧ must Heartbeat now.": "今ハートビートする．",
+      "The Activity must ⟦0⟧ now.": "アクティビティは今する．",
     });
     expect(html(await translateBlock(block, ["Activity", "Heartbeat"], fake.translate, document))).toBe(
       "アクティビティは今ハートビートする．",
@@ -245,6 +249,22 @@ describe("translateBlock（崩れた語を外す）", () => {
       "The Activity must Heartbeat in a Workflow.": "ワークフロー内のアクティビティはハートビートする．",
       "The ⟦1⟧ must ⟦0⟧ in a ⟦2⟧.": "⟦2⟧内の⟦1⟧は⟦0⟧で⟦0⟧する．",
       "The ⟦0⟧ must Heartbeat in a ⟦1⟧.": "⟦1⟧内の⟦0⟧はハートビートする．",
+    });
+    expect(html(await translateBlock(block, ["Activity", "Heartbeat", "Workflow"], fake.translate, document))).toBe(
+      "Workflow内のActivityはハートビートする．",
+    );
+  });
+});
+
+describe("translateBlock（余分な⟦ ⟧のとき1語ずつ外す）", () => {
+  it("崩れた語が分からなければ，1語ずつ外して訳し直す", async () => {
+    const block = firstBlock("<p>The Activity must Heartbeat in a Workflow.</p>");
+    const fake = fakeTranslator({
+      "The Activity must Heartbeat in a Workflow.": "ワークフロー内のアクティビティはハートビートする．",
+      "The ⟦1⟧ must ⟦0⟧ in a ⟦2⟧.": "⟦2⟧内の⟦1⟧は⟦0⟧ ⟦ ⟧する．",
+      "The ⟦0⟧ must Heartbeat in a ⟦1⟧.": "⟦1⟧内の⟦0⟧はハートビートする．",
+      "The ⟦0⟧ must ⟦1⟧ in a Workflow.": "ワークフロー内の⟦0⟧は⟦1⟧する．",
+      "The Activity must ⟦0⟧ in a ⟦1⟧.": "⟦1⟧内のアクティビティは⟦0⟧する．",
     });
     expect(html(await translateBlock(block, ["Activity", "Heartbeat", "Workflow"], fake.translate, document))).toBe(
       "Workflow内のActivityはハートビートする．",
