@@ -7,7 +7,7 @@
 | [stack.md](stack.md) | 拡張機能の技術スタック（TypeScript・WXT・pnpm・Biome・Vitest）と依存の更新 |
 | [process.md](process.md) | 開発の規約と，AIエージェントに許す操作の範囲 |
 | [pipeline.md](pipeline.md) | 用語の判定（ルール・tev1・辞書）と翻訳（Translator API・プレースホルダ）の構成 |
-| [extension.md](extension.md) | 拡張機能の操作（起動・表示・辞書の上書き）と，backgroundとコンテンツスクリプトの役割の分け方 |
+| [extension.md](extension.md) | 拡張機能の操作（起動・表示・辞書の上書き），backgroundとコンテンツスクリプトの役割の分け方，配り方 |
 
 ## 書き方
 
