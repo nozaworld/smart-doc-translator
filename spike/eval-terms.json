@@ -1,0 +1,736 @@
+[
+  {
+    "id": "k01a",
+    "source": "kubernetes",
+    "sentence": "Pods are generally not created directly and are created using workload resources.",
+    "term": "Pod",
+    "keep": true
+  },
+  {
+    "id": "k01b",
+    "source": "kubernetes",
+    "sentence": "Pods are generally not created directly and are created using workload resources.",
+    "term": "workload",
+    "keep": false
+  },
+  {
+    "id": "k02",
+    "source": "kubernetes",
+    "sentence": "A Pod is similar to a set of containers with shared namespaces and shared filesystem volumes.",
+    "term": "container",
+    "keep": false
+  },
+  {
+    "id": "k03",
+    "source": "kubernetes",
+    "sentence": "Every container in a Pod shares the network namespace, including the IP address and network ports.",
+    "term": "network",
+    "keep": false
+  },
+  {
+    "id": "k04",
+    "source": "kubernetes",
+    "sentence": "Each Pod is meant to run a single instance of a given application.",
+    "term": "application",
+    "keep": false
+  },
+  {
+    "id": "k05",
+    "source": "kubernetes",
+    "sentence": "Pods natively provide two kinds of shared resources for their constituent containers: networking and storage.",
+    "term": "storage",
+    "keep": false
+  },
+  {
+    "id": "k06a",
+    "source": "kubernetes",
+    "sentence": "Instead, create them using workload resources such as Deployment or Job.",
+    "term": "Deployment",
+    "keep": true
+  },
+  {
+    "id": "k06b",
+    "source": "kubernetes",
+    "sentence": "Instead, create them using workload resources such as Deployment or Job.",
+    "term": "Job",
+    "keep": true
+  },
+  {
+    "id": "k07",
+    "source": "kubernetes",
+    "sentence": "If your Pods need to track state, consider the StatefulSet resource.",
+    "term": "StatefulSet",
+    "keep": true
+  },
+  {
+    "id": "k08",
+    "source": "kubernetes",
+    "sentence": "Replicated Pods are usually created and managed as a group by a workload resource and its controller.",
+    "term": "controller",
+    "keep": false
+  },
+  {
+    "id": "k09a",
+    "source": "kubernetes",
+    "sentence": "The scheduler places the replacement Pod onto a healthy Node.",
+    "term": "scheduler",
+    "keep": false
+  },
+  {
+    "id": "k09b",
+    "source": "kubernetes",
+    "sentence": "The scheduler places the replacement Pod onto a healthy Node.",
+    "term": "Node",
+    "keep": false,
+    "note": "日本語版のKubernetesの文書は「ノード」と訳す．リソースの種類としてのNodeを英語で残す流儀もある"
+  },
+  {
+    "id": "k10a",
+    "source": "kubernetes",
+    "sentence": "You need to install a container runtime into each node in the cluster so that Pods can run there.",
+    "term": "container runtime",
+    "keep": false
+  },
+  {
+    "id": "k10b",
+    "source": "kubernetes",
+    "sentence": "You need to install a container runtime into each node in the cluster so that Pods can run there.",
+    "term": "cluster",
+    "keep": false
+  },
+  {
+    "id": "k11a",
+    "source": "kubernetes",
+    "sentence": "The Service API, part of Kubernetes, is an abstraction to help you expose groups of Pods over a network.",
+    "term": "Service",
+    "keep": true
+  },
+  {
+    "id": "k11b",
+    "source": "kubernetes",
+    "sentence": "The Service API, part of Kubernetes, is an abstraction to help you expose groups of Pods over a network.",
+    "term": "Kubernetes",
+    "keep": true
+  },
+  {
+    "id": "k12",
+    "source": "kubernetes",
+    "sentence": "Canary deployments are a common use case for Services.",
+    "term": "deployment",
+    "keep": false
+  },
+  {
+    "id": "k13",
+    "source": "kubernetes",
+    "sentence": "The set of Pods targeted by a Service is usually determined by a selector that you define.",
+    "term": "selector",
+    "keep": false
+  },
+  {
+    "id": "k14",
+    "source": "kubernetes",
+    "sentence": "Ingress is not a Service type, but it acts as the entry point for your cluster.",
+    "term": "Ingress",
+    "keep": true
+  },
+  {
+    "id": "k15",
+    "source": "kubernetes",
+    "sentence": "The Gateway API for Kubernetes provides extra capabilities beyond Ingress and Service.",
+    "term": "Gateway API",
+    "keep": true
+  },
+  {
+    "id": "k16",
+    "source": "kubernetes",
+    "sentence": "Kubernetes updates the EndpointSlices for a Service whenever the set of Pods in a Service changes.",
+    "term": "EndpointSlice",
+    "keep": true
+  },
+  {
+    "id": "k17a",
+    "source": "kubernetes",
+    "sentence": "A Service is an object (the same way that a Pod or a ConfigMap is an object).",
+    "term": "ConfigMap",
+    "keep": true
+  },
+  {
+    "id": "k17b",
+    "source": "kubernetes",
+    "sentence": "A Service is an object (the same way that a Pod or a ConfigMap is an object).",
+    "term": "object",
+    "keep": false
+  },
+  {
+    "id": "k18",
+    "source": "kubernetes",
+    "sentence": "The name of a Service object must be a valid RFC 1123 label name.",
+    "term": "label",
+    "keep": false
+  },
+  {
+    "id": "k20a",
+    "source": "kubernetes",
+    "sentence": "When a Pod is run on a Node, the kubelet adds a set of environment variables for each active Service.",
+    "term": "kubelet",
+    "keep": true
+  },
+  {
+    "id": "k20b",
+    "source": "kubernetes",
+    "sentence": "When a Pod is run on a Node, the kubelet adds a set of environment variables for each active Service.",
+    "term": "environment variable",
+    "keep": false
+  },
+  {
+    "id": "k21a",
+    "source": "kubernetes",
+    "sentence": "If your workload speaks HTTP, you might choose to use an Ingress to control how web traffic reaches that workload.",
+    "term": "HTTP",
+    "keep": true
+  },
+  {
+    "id": "k21b",
+    "source": "kubernetes",
+    "sentence": "If your workload speaks HTTP, you might choose to use an Ingress to control how web traffic reaches that workload.",
+    "term": "traffic",
+    "keep": false
+  },
+  {
+    "id": "k22",
+    "source": "kubernetes",
+    "sentence": "Each Pod gets its own IP address (Kubernetes expects network plugins to ensure this).",
+    "term": "network plugin",
+    "keep": false
+  },
+  {
+    "id": "k24a",
+    "source": "kubernetes",
+    "sentence": "A controller for the resource handles replication and rollout and automatic healing in case of Pod failure.",
+    "term": "replication",
+    "keep": false
+  },
+  {
+    "id": "k24b",
+    "source": "kubernetes",
+    "sentence": "A controller for the resource handles replication and rollout and automatic healing in case of Pod failure.",
+    "term": "rollout",
+    "keep": false
+  },
+  {
+    "id": "r01a",
+    "source": "react",
+    "sentence": "Call `useEffect` at the top level of your component to declare an Effect:",
+    "term": "Effect",
+    "keep": false,
+    "note": "日本語版のReactの文書は「エフェクト」と訳す"
+  },
+  {
+    "id": "r01b",
+    "source": "react",
+    "sentence": "Call `useEffect` at the top level of your component to declare an Effect:",
+    "term": "component",
+    "keep": false
+  },
+  {
+    "id": "r02",
+    "source": "react",
+    "sentence": "If you omit this argument, your Effect will re-run after every commit of the component.",
+    "term": "commit",
+    "keep": false
+  },
+  {
+    "id": "r03",
+    "source": "react",
+    "sentence": "They don't run during server rendering.",
+    "term": "server rendering",
+    "keep": false
+  },
+  {
+    "id": "r04a",
+    "source": "react",
+    "sentence": "Reactive values include props, state, and all the variables and functions declared directly inside your component body.",
+    "term": "props",
+    "keep": true,
+    "note": "日本語版のReactの文書はpropsを英語のまま書く"
+  },
+  {
+    "id": "r04b",
+    "source": "react",
+    "sentence": "Reactive values include props, state, and all the variables and functions declared directly inside your component body.",
+    "term": "state",
+    "keep": true,
+    "note": "日本語版のReactの文書はstateを英語のまま書く"
+  },
+  {
+    "id": "r04c",
+    "source": "react",
+    "sentence": "Reactive values include props, state, and all the variables and functions declared directly inside your component body.",
+    "term": "variable",
+    "keep": false
+  },
+  {
+    "id": "r05",
+    "source": "react",
+    "sentence": "The list of dependencies must have a constant number of items and be written inline like `[dep1, dep2, dep3]`.",
+    "term": "dependencies",
+    "keep": false
+  },
+  {
+    "id": "r06",
+    "source": "react",
+    "sentence": "Note the `ignore` variable which is initialized to `false`, and is set to `true` during cleanup.",
+    "term": "cleanup",
+    "keep": false
+  },
+  {
+    "id": "r07a",
+    "source": "react",
+    "sentence": "Now that `serverUrl` is not a reactive value (and can't change on a re-render), it doesn't need to be a dependency.",
+    "term": "reactive value",
+    "keep": false
+  },
+  {
+    "id": "r07b",
+    "source": "react",
+    "sentence": "Now that `serverUrl` is not a reactive value (and can't change on a re-render), it doesn't need to be a dependency.",
+    "term": "re-render",
+    "keep": false
+  },
+  {
+    "id": "r08a",
+    "source": "react",
+    "sentence": "There are also many excellent custom Hooks for every purpose available in the React ecosystem.",
+    "term": "custom Hooks",
+    "keep": false
+  },
+  {
+    "id": "r08b",
+    "source": "react",
+    "sentence": "There are also many excellent custom Hooks for every purpose available in the React ecosystem.",
+    "term": "React",
+    "keep": true
+  },
+  {
+    "id": "r08c",
+    "source": "react",
+    "sentence": "There are also many excellent custom Hooks for every purpose available in the React ecosystem.",
+    "term": "ecosystem",
+    "keep": false
+  },
+  {
+    "id": "r09a",
+    "source": "react",
+    "sentence": "In this example, the external system is the browser DOM itself.",
+    "term": "DOM",
+    "keep": true
+  },
+  {
+    "id": "r09b",
+    "source": "react",
+    "sentence": "In this example, the external system is the browser DOM itself.",
+    "term": "external system",
+    "keep": false
+  },
+  {
+    "id": "r10",
+    "source": "react",
+    "sentence": "In this example, the external system is the animation library in `animation.js`.",
+    "term": "library",
+    "keep": false
+  },
+  {
+    "id": "r11",
+    "source": "react",
+    "sentence": "If this causes visible issues, your cleanup function is missing some logic.",
+    "term": "cleanup function",
+    "keep": false
+  },
+  {
+    "id": "r12",
+    "source": "react",
+    "sentence": "Here's a component that renders a sculpture image.",
+    "term": "renders",
+    "keep": false
+  },
+  {
+    "id": "r13a",
+    "source": "react",
+    "sentence": "The `handleClick` event handler is updating a local variable, `index`.",
+    "term": "event handler",
+    "keep": false
+  },
+  {
+    "id": "r13b",
+    "source": "react",
+    "sentence": "The `handleClick` event handler is updating a local variable, `index`.",
+    "term": "local variable",
+    "keep": false
+  },
+  {
+    "id": "r14",
+    "source": "react",
+    "sentence": "`index` is a state variable and `setIndex` is the setter function.",
+    "term": "setter function",
+    "keep": false
+  },
+  {
+    "id": "r15",
+    "source": "react",
+    "sentence": "In React, `useState`, as well as any other function starting with \"`use`\", is called a Hook.",
+    "term": "Hook",
+    "keep": false,
+    "note": "日本語版のReactの文書は「フック」と訳す"
+  },
+  {
+    "id": "r16a",
+    "source": "react",
+    "sentence": "State is local to a component instance on the screen.",
+    "term": "State",
+    "keep": true
+  },
+  {
+    "id": "r16b",
+    "source": "react",
+    "sentence": "State is local to a component instance on the screen.",
+    "term": "component instance",
+    "keep": false
+  },
+  {
+    "id": "r17",
+    "source": "react",
+    "sentence": "Internally, React holds an array of state pairs for every component.",
+    "term": "array",
+    "keep": false
+  },
+  {
+    "id": "r18",
+    "source": "react",
+    "sentence": "This is a stress-test that verifies your Effect's logic is implemented correctly.",
+    "term": "stress-test",
+    "keep": false
+  },
+  {
+    "id": "r20",
+    "source": "react",
+    "sentence": "Sometimes, you want to keep an external system synchronized to some prop or state of your component.",
+    "term": "prop",
+    "keep": true
+  },
+  {
+    "id": "m01a",
+    "source": "mdn",
+    "sentence": "The Fetch API provides a JavaScript interface for making HTTP requests and processing the responses.",
+    "term": "Fetch API",
+    "keep": true
+  },
+  {
+    "id": "m01b",
+    "source": "mdn",
+    "sentence": "The Fetch API provides a JavaScript interface for making HTTP requests and processing the responses.",
+    "term": "JavaScript",
+    "keep": true
+  },
+  {
+    "id": "m01c",
+    "source": "mdn",
+    "sentence": "The Fetch API provides a JavaScript interface for making HTTP requests and processing the responses.",
+    "term": "interface",
+    "keep": false
+  },
+  {
+    "id": "m02a",
+    "source": "mdn",
+    "sentence": "The fetch() function returns a Promise which is fulfilled with a Response object representing the server's response.",
+    "term": "Promise",
+    "keep": true
+  },
+  {
+    "id": "m02b",
+    "source": "mdn",
+    "sentence": "The fetch() function returns a Promise which is fulfilled with a Response object representing the server's response.",
+    "term": "Response",
+    "keep": true
+  },
+  {
+    "id": "m02c",
+    "source": "mdn",
+    "sentence": "The fetch() function returns a Promise which is fulfilled with a Response object representing the server's response.",
+    "term": "server",
+    "keep": false
+  },
+  {
+    "id": "m03a",
+    "source": "mdn",
+    "sentence": "The request body is the payload of the request: it's the thing the client is sending to the server.",
+    "term": "request body",
+    "keep": false
+  },
+  {
+    "id": "m03b",
+    "source": "mdn",
+    "sentence": "The request body is the payload of the request: it's the thing the client is sending to the server.",
+    "term": "payload",
+    "keep": false
+  },
+  {
+    "id": "m03c",
+    "source": "mdn",
+    "sentence": "The request body is the payload of the request: it's the thing the client is sending to the server.",
+    "term": "client",
+    "keep": false
+  },
+  {
+    "id": "m04a",
+    "source": "mdn",
+    "sentence": "Compared to using plain objects, the Headers object provides some additional input sanitization.",
+    "term": "Headers",
+    "keep": true
+  },
+  {
+    "id": "m04b",
+    "source": "mdn",
+    "sentence": "Compared to using plain objects, the Headers object provides some additional input sanitization.",
+    "term": "sanitization",
+    "keep": false
+  },
+  {
+    "id": "m05a",
+    "source": "mdn",
+    "sentence": "GET requests don't have a body, but you can still send data to the server by appending it to the URL as a query string.",
+    "term": "GET",
+    "keep": true
+  },
+  {
+    "id": "m05b",
+    "source": "mdn",
+    "sentence": "GET requests don't have a body, but you can still send data to the server by appending it to the URL as a query string.",
+    "term": "URL",
+    "keep": true
+  },
+  {
+    "id": "m05c",
+    "source": "mdn",
+    "sentence": "GET requests don't have a body, but you can still send data to the server by appending it to the URL as a query string.",
+    "term": "query string",
+    "keep": false
+  },
+  {
+    "id": "m06a",
+    "source": "mdn",
+    "sentence": "Whether a request can be made cross-origin or not is determined by the value of the RequestInit.mode option.",
+    "term": "cross-origin",
+    "keep": false
+  },
+  {
+    "id": "m06b",
+    "source": "mdn",
+    "sentence": "Whether a request can be made cross-origin or not is determined by the value of the RequestInit.mode option.",
+    "term": "RequestInit",
+    "keep": true
+  },
+  {
+    "id": "m07a",
+    "source": "mdn",
+    "sentence": "By default, credentials are only included in same-origin requests.",
+    "term": "credentials",
+    "keep": false
+  },
+  {
+    "id": "m07b",
+    "source": "mdn",
+    "sentence": "By default, credentials are only included in same-origin requests.",
+    "term": "same-origin",
+    "keep": false
+  },
+  {
+    "id": "m08a",
+    "source": "mdn",
+    "sentence": "The promise returned by fetch() will reject on some errors, such as a network error or a bad scheme.",
+    "term": "network error",
+    "keep": false
+  },
+  {
+    "id": "m08b",
+    "source": "mdn",
+    "sentence": "The promise returned by fetch() will reject on some errors, such as a network error or a bad scheme.",
+    "term": "scheme",
+    "keep": false
+  },
+  {
+    "id": "m09a",
+    "source": "mdn",
+    "sentence": "These are all asynchronous methods, returning a Promise which will be fulfilled with the body content.",
+    "term": "asynchronous",
+    "keep": false
+  },
+  {
+    "id": "m09b",
+    "source": "mdn",
+    "sentence": "These are all asynchronous methods, returning a Promise which will be fulfilled with the body content.",
+    "term": "method",
+    "keep": false
+  },
+  {
+    "id": "m10",
+    "source": "mdn",
+    "sentence": "Request and response bodies are actually ReadableStream objects, and whenever you read them, you're streaming the content.",
+    "term": "ReadableStream",
+    "keep": true
+  },
+  {
+    "id": "m11a",
+    "source": "mdn",
+    "sentence": "In this example, we iterate asynchronously over the stream, processing each chunk as it arrives.",
+    "term": "stream",
+    "keep": false
+  },
+  {
+    "id": "m11b",
+    "source": "mdn",
+    "sentence": "In this example, we iterate asynchronously over the stream, processing each chunk as it arrives.",
+    "term": "chunk",
+    "keep": false
+  },
+  {
+    "id": "m12a",
+    "source": "mdn",
+    "sentence": "This is a common pattern when implementing an offline cache with service workers.",
+    "term": "service worker",
+    "keep": false
+  },
+  {
+    "id": "m12b",
+    "source": "mdn",
+    "sentence": "This is a common pattern when implementing an offline cache with service workers.",
+    "term": "cache",
+    "keep": false
+  },
+  {
+    "id": "m13a",
+    "source": "mdn",
+    "sentence": "To make a request cancelable, create an AbortController, and assign its AbortSignal to the request's signal property.",
+    "term": "AbortController",
+    "keep": true
+  },
+  {
+    "id": "m13b",
+    "source": "mdn",
+    "sentence": "To make a request cancelable, create an AbortController, and assign its AbortSignal to the request's signal property.",
+    "term": "AbortSignal",
+    "keep": true
+  },
+  {
+    "id": "m13c",
+    "source": "mdn",
+    "sentence": "To make a request cancelable, create an AbortController, and assign its AbortSignal to the request's signal property.",
+    "term": "property",
+    "keep": false
+  },
+  {
+    "id": "m14a",
+    "source": "mdn",
+    "sentence": "The fetch() call will reject the promise with an AbortError exception.",
+    "term": "AbortError",
+    "keep": true
+  },
+  {
+    "id": "m14b",
+    "source": "mdn",
+    "sentence": "The fetch() call will reject the promise with an AbortError exception.",
+    "term": "exception",
+    "keep": false
+  },
+  {
+    "id": "m15",
+    "source": "mdn",
+    "sentence": "A Promise is a proxy for a value not necessarily known when the promise is created.",
+    "term": "proxy",
+    "keep": false
+  },
+  {
+    "id": "m16a",
+    "source": "mdn",
+    "sentence": "A promise is said to be settled if it is either fulfilled or rejected, but not pending.",
+    "term": "settled",
+    "keep": false
+  },
+  {
+    "id": "m16b",
+    "source": "mdn",
+    "sentence": "A promise is said to be settled if it is either fulfilled or rejected, but not pending.",
+    "term": "fulfilled",
+    "keep": false
+  },
+  {
+    "id": "m17a",
+    "source": "mdn",
+    "sentence": "When a promise settles, the respective handlers associated with it are added to the back of the job queue.",
+    "term": "handlers",
+    "keep": false
+  },
+  {
+    "id": "m17b",
+    "source": "mdn",
+    "sentence": "When a promise settles, the respective handlers associated with it are added to the back of the job queue.",
+    "term": "job queue",
+    "keep": false
+  },
+  {
+    "id": "m18",
+    "source": "mdn",
+    "sentence": "Promises are thenables as well.",
+    "term": "thenables",
+    "keep": true,
+    "note": "日本語版のMDNはthenableを英語のまま書く"
+  },
+  {
+    "id": "m19",
+    "source": "mdn",
+    "sentence": "Parallel execution in JavaScript can only be achieved through worker threads.",
+    "term": "worker threads",
+    "keep": false
+  },
+  {
+    "id": "m20a",
+    "source": "mdn",
+    "sentence": "The Promise class offers four main static methods to facilitate async task concurrency.",
+    "term": "static methods",
+    "keep": false
+  },
+  {
+    "id": "m20b",
+    "source": "mdn",
+    "sentence": "The Promise class offers four main static methods to facilitate async task concurrency.",
+    "term": "concurrency",
+    "keep": false
+  },
+  {
+    "id": "m21",
+    "source": "mdn",
+    "sentence": "Takes an iterable of promises as input and returns a single Promise.",
+    "term": "iterable",
+    "keep": false
+  },
+  {
+    "id": "m22",
+    "source": "mdn",
+    "sentence": "The constructor is primarily used to wrap functions that do not already support promises.",
+    "term": "constructor",
+    "keep": false
+  },
+  {
+    "id": "m23a",
+    "source": "mdn",
+    "sentence": "A realm can be roughly thought of as the global object.",
+    "term": "realm",
+    "keep": false
+  },
+  {
+    "id": "m23b",
+    "source": "mdn",
+    "sentence": "A realm can be roughly thought of as the global object.",
+    "term": "global object",
+    "keep": false
+  }
+]
