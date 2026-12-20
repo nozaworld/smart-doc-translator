@@ -35,6 +35,23 @@ describe("translatePage", () => {
     );
   });
 
+  it("見出しは先頭に#を付けて訳し，訳文の#を外す", async () => {
+    const doc = page("<main><h2>About cgroup v2</h2><p>Use <code>cgroup</code> here.</p></main>");
+    const sent: string[] = [];
+    await translatePage(doc, {
+      dictionary: {},
+      judge: async () => ({ reachable: true, probabilities: { cgroup: 0.9 } }),
+      translate: async (text) => {
+        sent.push(text);
+        return text.startsWith("# ") ? "# ⟦0⟧について" : "ここで⟦0⟧を使う．";
+      },
+      progress: () => {},
+      concurrency: 1,
+    });
+    expect(sent[0]).toBe("# About ⟦0⟧");
+    expect(doc.querySelector("h2")?.textContent).toBe("cgroup v2について");
+  });
+
   it("見出しでは，本文で大文字だった語と略語だけを残す", async () => {
     const doc = page("<main><h2>Resource Sharing for Pods and HTTP</h2><p>Each Pod runs.</p></main>");
     const sent: string[] = [];
@@ -48,7 +65,7 @@ describe("translatePage", () => {
       progress: () => {},
       concurrency: 1,
     });
-    expect(sent).toEqual(["Resource Sharing for ⟦1⟧ and ⟦0⟧", "Each ⟦0⟧ runs."]);
+    expect(sent).toEqual(["# Resource Sharing for ⟦1⟧ and ⟦0⟧", "Each ⟦0⟧ runs."]);
   });
 
   it("プレースホルダが崩れたブロックは原文のまま残す", async () => {

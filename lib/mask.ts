@@ -17,6 +17,28 @@ export type Applied = {
 
 const PLACEHOLDER_PATTERN = /⟦(\d+)⟧/g;
 
+function mergeAdjacent(text: string, tokens: MaskToken[]): { text: string; terms: MaskToken[] } {
+  const surfaces = new Map(tokens.map(({ token, surface }) => [token, surface]));
+  let merged = text;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    merged = merged.replace(/(⟦\d+⟧) (⟦\d+⟧)/g, (pair, first: string, second: string) => {
+      const left = surfaces.get(first);
+      const right = surfaces.get(second);
+      if (left === undefined || right === undefined || changed) return pair;
+      surfaces.set(first, `${left} ${right}`);
+      surfaces.delete(second);
+      changed = true;
+      return first;
+    });
+  }
+  const terms = tokens
+    .filter(({ token }) => surfaces.has(token))
+    .map(({ token }) => ({ token, surface: surfaces.get(token) ?? "" }));
+  return { text: merged, terms };
+}
+
 export function maskBlock(segments: Segment[], keepTerms: string[]): MaskedBlock {
   const codes: CodeToken[] = [];
   let text = "";
@@ -31,7 +53,7 @@ export function maskBlock(segments: Segment[], keepTerms: string[]): MaskedBlock
   }
   const normalized = text.replace(/\s+/g, " ").trim();
   const masked = maskTerms(normalized, keepTerms, codes.length);
-  return { text: masked.text, codes, terms: masked.tokens };
+  return { codes, ...mergeAdjacent(masked.text, masked.tokens) };
 }
 
 export function restoreNodes(translated: string, masked: MaskedBlock, doc: Document): ChildNode[] | null {

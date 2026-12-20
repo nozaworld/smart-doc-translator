@@ -75,3 +75,9 @@ describe("codeWords", () => {
     expect([...codeWords(blocks)]).toEqual(["props"]);
   });
 });
+
+describe("findRuleTerms（版の表記）", () => {
+  it("v2やv1.25を拾う", () => {
+    expect(findRuleTerms("Use cgroup v2 since v1.25, not dev2.")).toEqual(["v2", "v1.25"]);
+  });
+});

@@ -80,7 +80,10 @@ export async function translatePage(doc: Document, deps: PageDeps): Promise<Page
       const masked = maskBlock(block.segments, [...keep, ...(rules.get(block) ?? [])]);
       if (/[A-Za-z]{2,}/.test(masked.text.replace(/⟦\d+⟧/g, ""))) {
         try {
-          const nodes = restoreNodes(await deps.translate(masked.text), masked, doc);
+          const translated = isHeading(block)
+            ? (await deps.translate(`# ${masked.text}`)).replace(/^\s*#+\s*/, "")
+            : await deps.translate(masked.text);
+          const nodes = restoreNodes(translated, masked, doc);
           if (nodes) applied.push(applyNodes(block, nodes));
           else failed += 1;
         } catch {

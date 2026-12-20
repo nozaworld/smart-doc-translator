@@ -20,7 +20,7 @@ const CODE_TAGS = new Set(["CODE", "KBD", "SAMP", "VAR"]);
 const URL_PATTERN = /https?:\/\/[^\s)\]>"']+/g;
 
 const IDENTIFIER_PATTERN =
-  /(?<![\w.])(?:[a-z]+[A-Z][A-Za-z0-9]*|[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+|[A-Za-z]+_[A-Za-z0-9_]+|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+(?:\(\))?|[A-Za-z_$][\w$]*\(\))(?![\w])/g;
+  /(?<![\w.])(?:v\d+(?:\.\d+)*|[a-z]+[A-Z][A-Za-z0-9]*|[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+|[A-Za-z]+_[A-Za-z0-9_]+|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+(?:\(\))?|[A-Za-z_$][\w$]*\(\))(?![\w])/g;
 
 const WORD_PATTERN = /[A-Za-z][A-Za-z0-9'-]*[A-Za-z0-9]|[A-Za-z]/g;
 
