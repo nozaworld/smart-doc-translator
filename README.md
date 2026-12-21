@@ -24,7 +24,7 @@ pnpm build
 2. 「パッケージ化されていない拡張機能を読み込む」を押し，`.output/chrome-mv3`のフォルダを選ぶ．`.output`はドットで始まる隠しフォルダなので，macOSのファイル選択の画面では`Command`＋`Shift`＋`.`で表示する．
 3. ツールバーのパズルのアイコンから，Smart Doc Translatorをピン留めする．
 
-新しいバージョンを入れるときは，`git pull`と`pnpm build`の後，`chrome://extensions`でこの拡張機能の再読み込みのボタンを押す．
+新しいバージョンを入れるときは，`git pull`と`pnpm build`の後，`chrome://extensions`でこの拡張機能の再読み込みのボタンを押す．メジャーのバージョン（1.0.0の後は先頭の数字）が上がったときは，入れ方の手順か，書き出した辞書のJSONの形式が変わっているので，この節と`git log`で変更の内容を確かめる．
 
 ## Ollamaの準備（tev1を使う場合）
 
