@@ -114,7 +114,9 @@ describe("translatePage", () => {
     });
     expect(asked).toEqual(["kubectl"]);
     expect(result).toMatchObject({ translated: 1, failed: 0, reachable: true });
-    expect(doc.querySelector("main p")?.innerHTML).toBe("Podとサービスでkubectlの<code>kubectl</code>を実行する．");
+    expect(doc.querySelector("main p")?.innerHTML).toBe(
+      'Podとサービスでkubectlの<code>kubectl</code>を実行する．<code hidden="">kubectl</code>',
+    );
     for (const applied of result.applied) revert(applied);
     expect(doc.querySelector("main p")?.innerHTML).toBe(
       "Run <code>kubectl</code> on the Pod and Service with kubectl.",
@@ -288,5 +290,31 @@ describe("translatePage（残す語だけのブロック）", () => {
     expect(document.querySelector("p")?.innerHTML).toBe(
       '<a href="#x">typescript-sandbox/src/workflows/cancellation/workflows.ts</a>',
     );
+  });
+});
+
+describe("translatePage（訳し済みのブロックを飛ばす）", () => {
+  it("isDoneのブロックは訳さず，訳したブロックの原文と訳文をmarkDoneに渡す", async () => {
+    const doc = page("<main><p>Start the server first.</p><p>Stop the server later.</p></main>");
+    const seen = new WeakSet<Node>();
+    const first = doc.querySelector("p")?.firstChild;
+    if (!first) throw new Error("段落がない");
+    seen.add(first);
+    const translator = fakeTranslator({ "Stop the server later.": "後でサーバーを止める．" });
+    const result = await translatePage(doc, {
+      dictionary: {},
+      judge: async () => ({ reachable: true, probabilities: {} }),
+      translate: translator.translate,
+      progress: () => {},
+      isDone: (block) => block.ownNodes.every((node) => seen.has(node)),
+      markDone: (nodes) => {
+        for (const node of nodes) seen.add(node);
+      },
+    });
+    expect(translator.sent).toEqual(["Stop the server later."]);
+    expect(result.translated).toBe(1);
+    const second = doc.querySelectorAll("p")[1];
+    expect(second?.textContent).toBe("後でサーバーを止める．");
+    expect(Array.from(second?.childNodes ?? []).every((node) => seen.has(node))).toBe(true);
   });
 });

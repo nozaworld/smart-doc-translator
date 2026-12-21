@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
 import { extractBlocks } from "../lib/extract";
-import { applyNodes, maskBlock, restoreNodes, revert } from "../lib/mask";
+import { applyNodes, isIntactApplied, maskBlock, restoreNodes, revert } from "../lib/mask";
 
 function firstBlock(html: string) {
   const container = document.createElement("div");
@@ -43,7 +43,7 @@ describe("applyNodes・revert", () => {
     const { container, block } = firstBlock("<ul><li>Parent <b>item</b><ul><li>Child</li></ul></li></ul>");
     const before = container.innerHTML;
     const applied = applyNodes(block, [document.createTextNode("親の項目")]);
-    expect(container.innerHTML).toBe("<ul><li>親の項目<ul><li>Child</li></ul></li></ul>");
+    expect(container.innerHTML).toBe('<ul><li>親の項目<b hidden="">item</b><ul><li>Child</li></ul></li></ul>');
     revert(applied);
     expect(container.innerHTML).toBe(before);
   });
@@ -63,5 +63,30 @@ describe("maskBlock（隣り合う語）", () => {
   it("codeと隣り合う語はまとめない", () => {
     const { block } = firstBlock("<p>Run <code>kubectl</code> Pod now.</p>");
     expect(maskBlock(block.segments, ["Pod"]).text).toBe("Run ⟦0⟧ ⟦1⟧ now.");
+  });
+});
+
+describe("isIntactApplied", () => {
+  it("隠した原文が書き換えられたら，崩れたとみなす", () => {
+    const { container, block } = firstBlock("<p>Logs are kept.</p>");
+    document.body.append(container);
+    const seen = new WeakSet<Node>(block.ownNodes);
+    const inserted = [document.createTextNode("ログは残る．")];
+    for (const node of inserted) seen.add(node);
+    const applied = applyNodes(block, inserted);
+    const known = (node: Node) => seen.has(node);
+    expect(isIntactApplied(applied, known)).toBe(true);
+    const original = block.ownNodes[0];
+    if (original) original.textContent = "Logs are deleted.";
+    expect(isIntactApplied(applied, known)).toBe(false);
+  });
+
+  it("知らないノードが足されたら，崩れたとみなす", () => {
+    const { container, block } = firstBlock("<p>Logs are kept.</p>");
+    document.body.append(container);
+    const seen = new WeakSet<Node>(block.ownNodes);
+    const applied = applyNodes(block, []);
+    block.element.prepend(document.createTextNode("The cache is cleared. "));
+    expect(isIntactApplied(applied, (node) => seen.has(node))).toBe(false);
   });
 });

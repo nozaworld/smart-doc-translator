@@ -43,3 +43,18 @@ jobs:
         run: gitleaks git --no-banner --redact .
       - name: 公開できないデータ
         run: mise run lint:public-data
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - name: 依存を入れる
+        run: pnpm install --frozen-lockfile
+      - name: Chromiumを入れる
+        run: pnpm exec playwright install --with-deps chromium
+      - name: 結合テスト
+        run: mise run test:e2e

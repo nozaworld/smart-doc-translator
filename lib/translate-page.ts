@@ -29,6 +29,8 @@ export type PageDeps = {
   progress: Progress;
   glossary?: string[];
   concurrency?: number;
+  isDone?: (block: Block) => boolean;
+  markDone?: (nodes: readonly ChildNode[]) => void;
 };
 
 type Collected = {
@@ -180,7 +182,10 @@ export async function translateBlock(
 }
 
 export async function translatePage(doc: Document, deps: PageDeps): Promise<PageResult> {
-  const blocks = extractBlocks(contentRoot(doc), { path: doc.location?.pathname ?? "", title: doc.title });
+  const blocks = extractBlocks(contentRoot(doc), { path: doc.location?.pathname ?? "", title: doc.title }).filter(
+    (block) => !deps.isDone?.(block),
+  );
+  for (const block of blocks) deps.markDone?.(block.ownNodes);
   const extra = new Set([...codeWords(blocks), ...Object.keys(deps.dictionary)]);
   const { capitalized, glossary, candidates, rules } = collect(blocks, extra, glossaryPattern(deps.glossary ?? []));
   const toAsk = undecided(candidates, deps.dictionary);
@@ -205,8 +210,10 @@ export async function translatePage(doc: Document, deps: PageDeps): Promise<Page
       if (/[A-Za-z]{2,}/.test(rest.replace(/⟦\d+⟧/g, ""))) {
         try {
           const nodes = await translateBlock(block, blockKeep, deps.translate, doc);
-          if (nodes) applied.push(applyNodes(block, nodes));
-          else failed += 1;
+          if (nodes) {
+            deps.markDone?.(nodes);
+            applied.push(applyNodes(block, nodes));
+          } else failed += 1;
         } catch {
           failed += 1;
         }
