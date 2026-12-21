@@ -78,6 +78,15 @@ function containsBlock(node: Node): boolean {
   return node instanceof Element && (node.matches(BLOCK_SELECTOR) || node.querySelector(BLOCK_SELECTOR) !== null);
 }
 
+export function ownChildNodes(element: Element): ChildNode[] {
+  const nodes: ChildNode[] = [];
+  for (const child of Array.from(element.childNodes)) {
+    if (containsBlock(child)) break;
+    nodes.push(child);
+  }
+  return nodes;
+}
+
 function collectSegments(node: Node, segments: Segment[]): void {
   if (node.nodeType === Node.TEXT_NODE) {
     const text = node.textContent ?? "";
@@ -107,11 +116,7 @@ export function extractBlocks(root: ParentNode, context: PageContext = { path: "
   for (const element of Array.from(root.querySelectorAll<HTMLElement>(BLOCK_SELECTOR))) {
     if (element.closest(SKIP_SELECTOR)) continue;
     if (element.tagName === "DT" || isGlossaryEntryHeading(element, context)) continue;
-    const ownNodes: ChildNode[] = [];
-    for (const child of Array.from(element.childNodes)) {
-      if (containsBlock(child)) break;
-      ownNodes.push(child);
-    }
+    const ownNodes = ownChildNodes(element);
     const segments: Segment[] = [];
     for (const node of ownNodes) collectSegments(node, segments);
     const text = blockText(segments).trim();

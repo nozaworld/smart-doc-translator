@@ -51,3 +51,8 @@ export function statusBox(doc: Document): StatusBox {
     },
   };
 }
+
+export function isStatusNode(node: Node): boolean {
+  const element = node instanceof Element ? node : node.parentElement;
+  return element?.closest(`#${STATUS_ID}`) != null;
+}

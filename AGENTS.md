@@ -7,7 +7,7 @@
 ## 環境
 
 - ツールのバージョンは`mise.toml`で固定し，`mise install`で入れる．検査は`mise run lint`にまとめる．
-- 拡張機能はTypeScriptとWXTで書き，依存はpnpmで入れる．lintと整形はBiome，テストはVitestで行う．
+- 拡張機能はTypeScriptとWXTで書き，依存はpnpmで入れる．lintと整形はBiome，単体テストはVitest，結合テストはPlaywrightで行う．
 - 検査は，lefthook（`lefthook.yml`）とGitHub Actions（`.github/workflows/`）の両方で行う．
 
 ## リポジトリ構成
@@ -16,13 +16,14 @@
 .github/          PR・issueのテンプレート，ラベルの定義，Actions（pr-checks・static-checks）
 .claude/          Claude Codeの権限の設定（settings.json），共有のskill（skills/）
 entrypoints/      WXTのエントリーポイント（background・content scriptなど）
-tests/            Vitestのテスト
+tests/            Vitestの単体テストと，Playwrightの結合テスト（e2e/）
 lib/              ページの本文の取り出し，プレースホルダ，tev1の判定など，entrypointsから使う処理
 assets/           アイコンの正本（SVG）
 public/           ビルドの出力にそのまま入るファイル（アイコンのPNG，_localesの日本語と英語の文言）
 scripts/          検査とGitHubの設定のシェルスクリプト
 docs/design/      テーマごとの設計の理由（docs/design/README.md）
 wxt.config.ts     WXTの設定（manifestの内容）
+playwright.config.ts  Playwrightの設定（結合テスト）
 package.json      依存とpnpmのスクリプト
 mise.toml         ツールのバージョンと検査のタスク
 lefthook.yml      commit・pushの前の検査

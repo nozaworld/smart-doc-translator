@@ -1,22 +1,42 @@
 import { browser } from "wxt/browser";
 import { cachedJudge } from "@/lib/cached-judge";
-import type { TermHit } from "@/lib/extract";
+import type { Block, TermHit } from "@/lib/extract";
+import { fakeTranslator } from "@/lib/fake-translator";
 import { type FetchHtml, GLOSSARY_MAX_AGE_MS, loadGlossary, type SiteGlossary } from "@/lib/glossary";
 import type { Tev1Result } from "@/lib/judge";
-import { type Applied, revert } from "@/lib/mask";
+import { type Applied, isIntactApplied, revert } from "@/lib/mask";
 import type { JudgeMessage } from "@/lib/messages";
 import { dictionaryItem, modelItem, siteGlossaryItem, tev1CacheItem } from "@/lib/settings";
-import { type StatusBox, statusBox } from "@/lib/status";
-import { translatePage } from "@/lib/translate-page";
+import { isStatusNode, type StatusBox, statusBox } from "@/lib/status";
+import { type PageResult, translatePage } from "@/lib/translate-page";
+import { type Watcher, watchPage } from "@/lib/watch";
 
-type PageState = { running: boolean; applied: Applied[] };
+type PageState = {
+  running: boolean;
+  pending: boolean;
+  active: boolean;
+  applied: Applied[];
+  seen: WeakSet<Node>;
+  glossary: string[];
+  watcher?: Watcher;
+  translator?: TranslatorInstance;
+};
 
 const STATE_KEY = "__smartDocTranslator";
 const LANGUAGES = { sourceLanguage: "en", targetLanguage: "ja" };
+const QUIET_BLOCKS = 3;
+const AUTO_HIDE_MS = 1500;
 
 function pageState(): PageState {
   const holder = globalThis as unknown as Record<string, PageState | undefined>;
-  holder[STATE_KEY] ??= { running: false, applied: [] };
+  holder[STATE_KEY] ??= {
+    running: false,
+    pending: false,
+    active: false,
+    applied: [],
+    seen: new WeakSet(),
+    glossary: [],
+  };
   return holder[STATE_KEY];
 }
 
@@ -62,6 +82,7 @@ async function siteGlossary(): Promise<{ glossary: SiteGlossary; fresh: boolean 
 }
 
 async function createTranslator(status: StatusBox): Promise<TranslatorInstance | null> {
+  if (import.meta.env.MODE === "e2e") return fakeTranslator();
   if (typeof Translator === "undefined") {
     status.show("このChromeではTranslator APIを使えない（Chrome 138以降のデスクトップ版が要る）．");
     return null;
@@ -93,13 +114,98 @@ async function createTranslator(status: StatusBox): Promise<TranslatorInstance |
   });
 }
 
+function isDone(state: PageState): (block: Block) => boolean {
+  return (block) => block.ownNodes.every((node) => state.seen.has(node));
+}
+
+function markDone(state: PageState): (nodes: readonly ChildNode[]) => void {
+  return (nodes) => {
+    for (const node of nodes) state.seen.add(node);
+  };
+}
+
+async function translateNew(
+  state: PageState,
+  translator: TranslatorInstance,
+  progress: (done: number, total: number) => void,
+): Promise<PageResult> {
+  const result = await translatePage(document, {
+    dictionary: await dictionaryItem.getValue(),
+    glossary: state.glossary,
+    judge,
+    translate: (text) => translator.translate(text),
+    progress,
+    isDone: isDone(state),
+    markDone: markDone(state),
+  });
+  state.applied.push(...result.applied);
+  return result;
+}
+
+function releaseRewritten(state: PageState): void {
+  const kept: Applied[] = [];
+  for (const applied of state.applied) {
+    if (!applied.element.isConnected) continue;
+    if (isIntactApplied(applied, (node) => state.seen.has(node))) {
+      kept.push(applied);
+      continue;
+    }
+    revert(applied);
+    for (const node of [...applied.original, ...applied.inserted]) state.seen.delete(node);
+  }
+  state.applied = kept;
+}
+
+async function translateAdded(): Promise<void> {
+  const state = pageState();
+  const translator = state.translator;
+  if (!state.active || !translator) return;
+  if (state.running) {
+    state.pending = true;
+    return;
+  }
+  state.running = true;
+  const status = statusBox(document);
+  let shown = false;
+  try {
+    releaseRewritten(state);
+    const result = await translateNew(state, translator, (done, total) => {
+      if (total <= QUIET_BLOCKS) return;
+      shown = true;
+      status.show(`訳している（${done}/${total}）`);
+    });
+    if (result.failed > 0) {
+      status.show(`${result.failed}ブロックは原文のまま残した．`);
+      shown = true;
+    }
+    if (shown) status.hideLater(AUTO_HIDE_MS);
+  } finally {
+    state.running = false;
+  }
+  if (state.pending) {
+    state.pending = false;
+    await translateAdded();
+  }
+}
+
+function stop(state: PageState): void {
+  state.watcher?.stop();
+  state.watcher = undefined;
+  state.translator?.destroy();
+  state.translator = undefined;
+  for (const applied of state.applied.reverse()) revert(applied);
+  state.applied = [];
+  state.seen = new WeakSet();
+  state.pending = false;
+  state.active = false;
+}
+
 async function run(): Promise<void> {
   const state = pageState();
   const status = statusBox(document);
   if (state.running) return;
-  if (state.applied.length > 0) {
-    for (const applied of state.applied.reverse()) revert(applied);
-    state.applied = [];
+  if (state.active) {
+    stop(state);
     status.show("原文に戻した．");
     status.hideLater();
     return;
@@ -110,15 +216,17 @@ async function run(): Promise<void> {
     const translator = await createTranslator(status);
     if (!translator) return;
     const site = await siteGlossary();
-    const result = await translatePage(document, {
-      dictionary: await dictionaryItem.getValue(),
-      glossary: site.glossary.terms,
-      judge,
-      translate: (text) => translator.translate(text),
-      progress: (done, total) => status.show(`訳している（${done}/${total}）`),
+    state.glossary = site.glossary.terms;
+    const result = await translateNew(state, translator, (done, total) =>
+      status.show(`訳している（${done}/${total}）`),
+    );
+    state.translator = translator;
+    state.active = true;
+    state.watcher = watchPage(document, {
+      seen: state.seen,
+      ignore: isStatusNode,
+      onChange: () => void translateAdded(),
     });
-    translator.destroy();
-    state.applied = result.applied;
     const notes = [`${result.translated}ブロックを訳した．もう一度ボタンを押すと原文に戻る．`];
     if (site.fresh && site.glossary.terms.length > 0) {
       notes.push(`このサイトのグロッサリーから${site.glossary.terms.length}語を読み込んだ．`);
@@ -129,6 +237,7 @@ async function run(): Promise<void> {
     status.hideLater(result.reachable ? 4000 : 10000);
   } finally {
     state.running = false;
+    if (state.active) void translateAdded();
   }
 }
 

@@ -30,3 +30,6 @@ run = "pnpm test"
 
 [tasks.lint]
 depends = ["lint:yaml", "lint:actions", "lint:shell", "lint:biome", "lint:types", "lint:public-data", "test"]
+
+[tasks."test:e2e"]
+run = ["pnpm exec wxt build --mode e2e", "pnpm exec playwright test"]

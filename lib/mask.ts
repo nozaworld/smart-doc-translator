@@ -1,4 +1,4 @@
-import type { Block, Segment } from "./extract";
+import { type Block, ownChildNodes, type Segment } from "./extract";
 import { isIntact, type MaskToken, maskTerms, placeholder } from "./placeholder";
 
 export type CodeToken = MaskToken & { element: Element };
@@ -9,10 +9,14 @@ export type MaskedBlock = {
   terms: MaskToken[];
 };
 
+export type Saved =
+  { node: Text; value: string } | { node: HTMLElement; hidden: HTMLElement["hidden"] } | { node: ChildNode };
+
 export type Applied = {
   element: HTMLElement;
   original: ChildNode[];
   inserted: ChildNode[];
+  saved: Saved[];
 };
 
 const PLACEHOLDER_PATTERN = /⟦(\d+)⟧/g;
@@ -78,17 +82,45 @@ export function restoreNodes(translated: string, masked: MaskedBlock, doc: Docum
   return nodes;
 }
 
+function hide(node: ChildNode): Saved {
+  if (node instanceof Text) {
+    const saved = { node, value: node.data };
+    node.data = "";
+    return saved;
+  }
+  if (node instanceof HTMLElement) {
+    const saved = { node, hidden: node.hidden };
+    node.hidden = true;
+    return saved;
+  }
+  return { node };
+}
+
+function isHidden(saved: Saved): boolean {
+  if (!saved.node.isConnected) return false;
+  if ("value" in saved) return saved.node.data === "";
+  if ("hidden" in saved) return saved.node.hidden !== false;
+  return true;
+}
+
 export function applyNodes(block: Block, nodes: ChildNode[]): Applied {
   const { element, ownNodes } = block;
   const anchor = ownNodes[0] ?? null;
   for (const node of nodes) element.insertBefore(node, anchor);
-  for (const node of ownNodes) node.remove();
-  return { element, original: ownNodes, inserted: nodes };
+  return { element, original: ownNodes, inserted: nodes, saved: ownNodes.map(hide) };
+}
+
+export function isIntactApplied(applied: Applied, known: (node: Node) => boolean): boolean {
+  if (!applied.element.isConnected) return true;
+  if (!applied.saved.every(isHidden)) return false;
+  if (!applied.inserted.every((node) => node.parentNode === applied.element)) return false;
+  return ownChildNodes(applied.element).every(known);
 }
 
 export function revert(applied: Applied): void {
-  const anchor = applied.inserted[0] ?? null;
-  if (anchor === null || anchor.parentNode !== applied.element) return;
-  for (const node of applied.original) applied.element.insertBefore(node, anchor);
-  for (const node of applied.inserted) node.remove();
+  for (const saved of applied.saved) {
+    if ("value" in saved && saved.node.data === "") saved.node.data = saved.value;
+    if ("hidden" in saved) saved.node.hidden = saved.hidden;
+  }
+  for (const node of applied.inserted) if (node.parentNode === applied.element) node.remove();
 }
